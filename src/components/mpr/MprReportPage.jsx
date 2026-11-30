@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Ban, CheckCircle2, ChevronLeft, Download, PencilLine, Printer, RotateCcw, Send, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Ban, CheckCircle2, ChevronLeft, Download, PencilLine, Printer, RotateCcw, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Dialog } from '@/components/ui/Dialog';
 import { discardMprDraft, fetchMpr, forwardMpr, rejectMpr, returnMpr } from '@/lib/mprApi';
@@ -14,6 +14,7 @@ import { downloadCsv } from '@/components/projects/detail/shared';
 import { MprAnalysis } from './MprAnalysis';
 import { MprReportDocument } from './MprReportDocument';
 import { MprDownloads, MprEvidence } from './MprEvidence';
+import { AdminCorrectionDialog } from './AdminCorrectionDialog';
 
 const DIALOGS = {
   forward: { title: 'Verify and forward this report?', confirm: 'Confirm', noteLabel: 'Remarks', required: false, variant: 'success' },
@@ -100,6 +101,7 @@ export function MprReportPage({ mprId, backHref, backLabel = 'Back', correctionH
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [correcting, setCorrecting] = useState(false);
   const busyRef = useRef(false);
 
   const load = useCallback(() => {
@@ -221,8 +223,18 @@ export function MprReportPage({ mprId, backHref, backLabel = 'Back', correctionH
           )}
           {permissions.canReject && <ActionButton variant="secondary" icon={Ban} onClick={() => show('reject')} className="!border-red-300 !text-red-700 hover:!bg-red-50">Reject</ActionButton>}
           {permissions.canForward && <ActionButton variant="success" icon={Send} onClick={() => show('forward')}>{permissions.forwardLabel}</ActionButton>}
+          {permissions.canCorrect && <ActionButton variant="secondary" icon={ShieldCheck} onClick={() => setCorrecting(true)} className="!border-violet-300 !text-violet-800 hover:!bg-violet-50">Correct Figures</ActionButton>}
         </div>
       </header>
+      {permissions.canCorrect && (
+        <AdminCorrectionDialog
+          kind="project"
+          id={report._id || report.id || mprId}
+          open={correcting}
+          onClose={() => setCorrecting(false)}
+          onDone={() => { setCorrecting(false); setDone('Figures corrected by the HQ Administrator. Later months of this department were recalculated where needed.'); load(); }}
+        />
+      )}
 
       <div className="space-y-5">
         {done && <Notice tone="success">{done}</Notice>}

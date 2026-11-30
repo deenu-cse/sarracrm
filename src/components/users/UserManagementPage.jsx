@@ -33,8 +33,8 @@ const statusOf = (user) => {
 function StatusCell({ user }) {
   const status = statusOf(user);
   const look = {
-    REQUESTED: ['bg-amber-500', 'text-amber-800', 'Awaiting approval', user.approval?.requestedAt && `Requested ${dateText(user.approval.requestedAt)}`],
-    REQUEST_REJECTED: ['bg-red-500', 'text-red-800', 'Request rejected', user.approval?.note],
+    REQUESTED: ['bg-amber-500', 'text-amber-800', user.approval?.selfRegistered ? 'Registered, awaiting approval' : 'Awaiting approval', user.approval?.requestedAt && `${user.approval?.selfRegistered ? 'Registered' : 'Requested'} ${dateText(user.approval.requestedAt)}${user.approverLabel ? ` · with ${user.approverLabel}` : ''}`],
+    REQUEST_REJECTED: ['bg-red-500', 'text-red-800', user.approval?.selfRegistered ? 'Registration rejected' : 'Request rejected', user.approval?.note],
     SUSPENDED: ['bg-amber-500', 'text-amber-800', 'Suspended', user.suspendedUntil && `Until ${dateText(user.suspendedUntil)}`],
     DEACTIVATED: ['bg-red-500', 'text-red-800', 'Deactivated', user.deactivationReason],
     INVITED: ['bg-sky-500', 'text-sky-800', 'Invitation sent', 'Has not set a password yet'],
@@ -49,9 +49,12 @@ function StatusCell({ user }) {
 }
 
 /**
- * User management by tier. SARRA HQ sees every account; a District SARRA Centre
- * sees its own District and PIA accounts. Makers request accounts and the tier
- * Approver approves them; the HQ administrator adds accounts directly.
+ * User management. SARRA HQ sees every account; a District SARRA Centre sees its own
+ * District and PIA accounts. Each login has one approver (see lib/accountRules): the
+ * District Approver for PIA and District Maker / Checker logins, the HQ Approver for
+ * District Approver, HQ Maker / Checker and M&E logins, the HQ Administrator for all.
+ * That approver adds the login directly, decides registrations and requests for it,
+ * and activates or deactivates it.
  */
 export function UserManagementPage({ newHref }) {
   const { user } = useAuth();
@@ -70,6 +73,11 @@ export function UserManagementPage({ newHref }) {
   const roleOptions = isDistrict ? DISTRICT_ROLES : Object.values(USER_ROLES);
   const { permissions, pendingApproval } = state;
   const myId = String(user?._id || user?.id || '');
+
+  // Opened from an approval notification (?approval=PENDING): show the waiting requests.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('approval') === 'PENDING') setFilters((current) => ({ ...current, approval: 'PENDING' }));
+  }, []);
 
   // Search waits for a pause in typing.
   useEffect(() => {
@@ -130,14 +138,16 @@ export function UserManagementPage({ newHref }) {
   };
 
   const DIALOG = {
-    approve: { title: 'Approve account request', description: 'The invitation with a one-time code is emailed as soon as you approve.', button: 'Approve & Send Invitation', variant: 'success', icon: Check, noteLabel: 'Remarks', optional: true },
-    reject: { title: 'Reject account request', description: 'No invitation is sent. Your reason is recorded on the account and in the audit trail.', button: 'Reject Request', variant: 'primary', icon: X, noteLabel: 'Reason', optional: false },
+    approve: action?.user?.approval?.selfRegistered
+      ? { title: 'Approve registration', description: 'The person registered with their own password. Once you approve, they can sign in.', button: 'Approve Registration', variant: 'success', icon: Check, noteLabel: 'Remarks', optional: true }
+      : { title: 'Approve account request', description: 'The invitation with a one-time code is emailed as soon as you approve.', button: 'Approve & Send Invitation', variant: 'success', icon: Check, noteLabel: 'Remarks', optional: true },
+    reject: { title: action?.user?.approval?.selfRegistered ? 'Reject registration' : 'Reject account request', description: 'The account cannot sign in. Your reason is recorded on the account and in the audit trail.', button: 'Reject', variant: 'primary', icon: X, noteLabel: 'Reason', optional: false },
     suspend: { title: 'Suspend access', description: 'The user cannot sign in until the date you choose.', button: 'Suspend', variant: 'primary', icon: Ban, noteLabel: 'Reason', optional: true },
     deactivate: { title: 'Deactivate account', description: 'The user cannot sign in until access is restored.', button: 'Deactivate', variant: 'primary', icon: UserX, noteLabel: 'Reason', optional: true },
     restore: { title: 'Restore access', description: 'The user can sign in again with their own password.', button: 'Restore Access', variant: 'success', icon: RotateCcw, noteLabel: '', optional: true },
   }[action?.type] || {};
 
-  const addLabel = permissions.createsDirectly ? 'Invite User' : 'Request Account';
+  const addLabel = permissions.createsDirectly ? 'Add User' : 'Request Account';
   const scopeText = isDistrict
     ? `${user?.district || ''} District SARRA Centre and its PIAs.`
     : 'SARRA HQ, every District SARRA Centre and PIA, and M&E.';
@@ -166,7 +176,7 @@ export function UserManagementPage({ newHref }) {
             title={`${pendingApproval} account request${pendingApproval === 1 ? ' is' : 's are'} awaiting approval`}
             action={filters.approval !== 'PENDING' && <button type="button" onClick={() => setFilter('approval', 'PENDING')} className="flex-shrink-0 rounded-md border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">Show requests</button>}
           >
-            {permissions.canApprove ? 'Approve a request to email the invitation, or reject it with a reason. You cannot decide a request you made yourself.' : 'The tier Approver approves them; the invitation is emailed only after approval.'}
+            {permissions.canApprove ? 'These registrations and requests are for logins you look after. Approve them, or reject them with a reason. You cannot decide a request you made yourself.' : 'Each request waits for the approver of that login; an invitation is emailed only after approval.'}
           </Notice>
         </div>
       )}
@@ -204,7 +214,8 @@ export function UserManagementPage({ newHref }) {
             <table className="min-w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th scope="col" className="px-5 py-2.5">User</th>
+                  <th scope="col" className="w-12 py-2.5 pl-5 pr-2 text-right">S.No.</th>
+                  <th scope="col" className="px-3 py-2.5">User</th>
                   <th scope="col" className="px-3 py-2.5">Role</th>
                   <th scope="col" className="px-3 py-2.5">Jurisdiction</th>
                   <th scope="col" className="px-3 py-2.5">Status</th>
@@ -212,12 +223,13 @@ export function UserManagementPage({ newHref }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {state.items.map((account) => {
+                {state.items.map((account, index) => {
                   const status = statusOf(account);
                   const self = String(account._id) === myId;
                   return (
                     <tr key={account._id} className="align-top hover:bg-slate-50/60">
-                      <td className="px-5 py-3">
+                      <td className="py-3 pl-5 pr-2 text-right font-semibold tabular-nums text-slate-500">{((state.pagination.page || page) - 1) * LIMIT + index + 1}</td>
+                      <td className="px-3 py-3">
                         <p className="font-semibold text-slate-900">{account.name}</p>
                         <p className="text-xs text-slate-500">{account.email}</p>
                         {account.designation && <p className="text-xs text-slate-500">{account.designation}</p>}
@@ -239,7 +251,7 @@ export function UserManagementPage({ newHref }) {
                               <ActionButton size="sm" variant="secondary" icon={X} onClick={() => open('reject', account)}>Reject</ActionButton>
                             </>
                           )}
-                          {status === 'REQUESTED' && !account.canApprove && <span className="inline-flex items-center gap-1 text-xs text-slate-500"><Clock className="h-3.5 w-3.5" aria-hidden="true" /> With the Approver</span>}
+                          {status === 'REQUESTED' && !account.canApprove && <span className="inline-flex items-center gap-1 text-xs text-slate-500"><Clock className="h-3.5 w-3.5" aria-hidden="true" /> With {account.approverLabel || 'the Approver'}</span>}
                           {account.canManage && !self && ['ACTIVE', 'INVITED'].includes(status) && (
                             <>
                               <ActionButton size="sm" variant="secondary" icon={Ban} onClick={() => open('suspend', account)}>Suspend</ActionButton>

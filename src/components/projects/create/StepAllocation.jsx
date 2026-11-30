@@ -19,7 +19,7 @@ export function StepAllocation({ state, dispatch, errors, showErrors }) {
   const hasActivityData = state.departments.some((row) => countEnteredActivities(row) > 0);
 
   // A revision keeps the Head: activities and reported progress belong to it.
-  const headLocked = state.mode === 'revise';
+  const headLocked = state.mode === 'revise' || state.mode === 'admin';
 
   const chooseHead = (head) => {
     if (headLocked || state.head?.id === head.id) return;

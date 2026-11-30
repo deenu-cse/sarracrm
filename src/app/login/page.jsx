@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/Button';
@@ -313,6 +314,10 @@ export default function LoginPage() {
               >
                 Log in to Portal
               </Button>
+              <p className="text-center text-sm text-slate-600">
+                New user?{' '}
+                <Link href="/register" className="font-semibold text-navy hover:underline">Register for an account</Link>
+              </p>
             </form>
           )}
 

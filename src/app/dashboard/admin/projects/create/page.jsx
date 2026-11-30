@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { fetchProjectForEdit } from '@/lib/projectApi';
 import { ArrowLeft, ArrowRight, ChevronLeft, CircleCheck, CircleAlert, FolderPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { isSystemAdmin } from '@/constants/roles';
 import { Dialog } from '@/components/ui/Dialog';
 import { Stepper } from '@/components/projects/create/Stepper';
 import { StepLocation } from '@/components/projects/create/StepLocation';
@@ -29,7 +30,7 @@ const formatSavedAt = (iso) => {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
 
-const MODE_TITLES = { create: 'New Project Entry', resubmit: 'Correct & Resubmit Project', revise: 'Revise Project' };
+const MODE_TITLES = { create: 'New Project Entry', resubmit: 'Correct & Resubmit Project', revise: 'Revise Project', admin: 'Edit Project (HQ Administrator)' };
 
 /**
  * The project wizard. Three modes share the same steps and validation:
@@ -69,7 +70,8 @@ function ProjectWizard({ mode, sourceId }) {
       fetchProjectForEdit(sourceId)
         .then((project) => {
           if (!current) return;
-          const expected = mode === 'resubmit' ? project.status === 'REJECTED' : !['REJECTED', 'PENDING_CHECKER', 'PENDING_APPROVER', 'DRAFT'].includes(project.status);
+          // The HQ Administrator may change a project at any stage.
+          const expected = mode === 'admin' ? true : mode === 'resubmit' ? project.status === 'REJECTED' : !['REJECTED', 'PENDING_CHECKER', 'PENDING_APPROVER', 'DRAFT'].includes(project.status);
           if (!expected) {
             setLoadError(mode === 'resubmit' ? 'Only a rejected project can be corrected and resubmitted.' : 'Only a sanctioned project can be revised.');
           } else if (!(project.departmentAllocations || []).length) {
@@ -191,11 +193,11 @@ function ProjectWizard({ mode, sourceId }) {
     );
   }
 
-  if (user?.workflowRole !== 'MAKER') {
+  if (mode === 'admin' ? !isSystemAdmin(user) : user?.workflowRole !== 'MAKER') {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <Notice tone="warning" title="You cannot create projects">
-          Only a State Maker can create a project. Your account does not have the Maker role.
+        <Notice tone="warning" title={mode === 'admin' ? 'You cannot edit projects directly' : 'You cannot create projects'}>
+          {mode === 'admin' ? 'Only the HQ Administrator can change a project directly.' : 'Only a State Maker can create a project. Your account does not have the Maker role.'}
         </Notice>
         <Link href={PROJECTS_ROUTE} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:underline">
           <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Back to projects
@@ -394,8 +396,9 @@ function ProjectWizardRoute() {
   const params = useSearchParams();
   const resubmitId = params.get('resubmit');
   const reviseId = params.get('revise');
-  const mode = resubmitId ? 'resubmit' : reviseId ? 'revise' : 'create';
-  const sourceId = resubmitId || reviseId || null;
+  const editId = params.get('edit');
+  const mode = resubmitId ? 'resubmit' : reviseId ? 'revise' : editId ? 'admin' : 'create';
+  const sourceId = resubmitId || reviseId || editId || null;
   // A different project or mode starts a fresh wizard.
   return <ProjectWizard key={`${mode}:${sourceId || ''}`} mode={mode} sourceId={sourceId} />;
 }
