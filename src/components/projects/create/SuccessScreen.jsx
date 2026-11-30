@@ -7,6 +7,7 @@ import { ActionButton, SuccessTick } from './parts';
 const COPY = {
   create: { heading: 'Project Created Successfully', text: 'Your project has been successfully created and sent to the Checker for verification.' },
   resubmit: { heading: 'Project Resubmitted', text: 'The corrected project has been sent to the Checker for verification.' },
+  admin: { heading: 'Project Changed', text: 'Your changes have been saved and recorded in the project history.' },
   revise: { heading: 'Revision Sent for Review', text: 'The revised estimate has been sent to the Checker. The project keeps its current figures until the Approver approves the revision.' },
 };
 

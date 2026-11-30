@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Copy, Eye, Hash } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
-import { createProject, createRevision, generateProjectId, resubmitProject } from '@/lib/projectApi';
+import { adminEditProject, createProject, createRevision, generateProjectId, resubmitProject } from '@/lib/projectApi';
 import { formatLakh } from '@/lib/numeric';
 import { ProjectSummary } from './ProjectSummary';
 import { ActionButton, FieldError, Notice, StepCard, SuccessTick, inputClass } from './parts';
@@ -81,6 +81,12 @@ const MODES = {
     confirmText: 'The corrected project will be sent to the Checker for verification again.',
     confirmButton: 'Resubmit Project', busy: 'Resubmitting…', failed: 'The project was not resubmitted',
   },
+  admin: {
+    description: 'Check the changes and give the reason. As HQ Administrator your changes apply at once, without the review chain; they are recorded in the project history and the audit log.',
+    confirmTitle: 'Save these changes?',
+    confirmText: 'The project changes at once. Its status, PIAs and reports stay as they are; targets can never go below the progress already reported.',
+    confirmButton: 'Save Changes', busy: 'Saving…', failed: 'The changes were not saved',
+  },
   revise: {
     description: 'Check the revised figures and give the reason. The project changes only after the Checker and Approver approve the revision.',
     confirmTitle: 'Send this revision for review?',
@@ -109,7 +115,7 @@ export function StepReview({ state, dispatch, onBack, onCreated }) {
   const { location } = state;
   const locationText = [location.village, location.gramPanchayat, location.block, location.district].map((item) => item?.name).filter(Boolean).join(', ');
   const reason = (state.revisionReason || '').replace(/\s+/g, ' ').trim();
-  const reasonError = mode === 'revise' && reason.length < 10 ? 'Give the reason for the revision (at least 10 characters).' : '';
+  const reasonError = ['revise', 'admin'].includes(mode) && reason.length < 10 ? `Give the reason for the ${mode === 'admin' ? 'change' : 'revision'} (at least 10 characters).` : '';
   const ready = mode === 'create' ? Boolean(state.projectId) : true;
 
   const generate = async () => {
@@ -147,6 +153,7 @@ export function StepReview({ state, dispatch, onBack, onCreated }) {
       let result;
       if (mode === 'resubmit') result = await resubmitProject(state.source.id, buildProjectPayload(state));
       else if (mode === 'revise') result = await createRevision(state.source.id, buildRevisionPayload(state));
+      else if (mode === 'admin') result = await adminEditProject(state.source.id, { ...buildProjectPayload(state), reason });
       else result = await createProject(buildProjectPayload(state));
       onCreated(result);
     } catch (err) {
@@ -157,13 +164,13 @@ export function StepReview({ state, dispatch, onBack, onCreated }) {
   };
 
   return (
-    <StepCard step={6} title={mode === 'revise' ? 'Review & Send Revision' : mode === 'resubmit' ? 'Review & Resubmit' : 'Review & Create'} description={copy.description}>
+    <StepCard step={6} title={mode === 'revise' ? 'Review & Send Revision' : mode === 'resubmit' ? 'Review & Resubmit' : mode === 'admin' ? 'Review & Save Changes' : 'Review & Create'} description={copy.description}>
       <ProjectSummary state={state} />
 
-      {mode === 'revise' && (
+      {['revise', 'admin'].includes(mode) && (
         <div className="mt-6">
           <label htmlFor="revision-reason" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-            Reason for revision <span className="text-red-600" aria-hidden="true">*</span>
+            {mode === 'admin' ? 'Reason for the change' : 'Reason for revision'} <span className="text-red-600" aria-hidden="true">*</span>
           </label>
           <textarea
             id="revision-reason"

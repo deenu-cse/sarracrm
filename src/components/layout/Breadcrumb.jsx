@@ -1,5 +1,5 @@
 "use client";
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight, Home } from 'lucide-react';
@@ -11,7 +11,13 @@ const WORDS = { mpr: 'MPR', mprs: 'MPRs', dpr: 'DPR', dd: 'District', 'mpr-revie
 // SARRA HQ names its project pages after their menu items.
 const HQ_WORDS = { projects: 'Project Status', 'projects/create': 'New Project Entry' };
 const looksLikeId = (segment) => /^[a-f0-9]{24}$/i.test(segment) || (segment.length > 15 && !/^[a-z]+(-[a-z]+)+$/.test(segment));
-const labelOf = (segment, roleSegment, path) => {
+// The project form is also used to correct, revise or (HQ Administrator) edit a project.
+const FORM_MODES = { edit: 'Edit Project', revise: 'Revise Project', resubmit: 'Correct & Resubmit' };
+const labelOf = (segment, roleSegment, path, query = '') => {
+  if (roleSegment === 'admin' && path === 'projects/create') {
+    const mode = Object.keys(FORM_MODES).find((key) => new URLSearchParams(query).get(key));
+    if (mode) return FORM_MODES[mode];
+  }
   if (roleSegment === 'admin' && HQ_WORDS[path]) return HQ_WORDS[path];
   if (WORDS[segment]) return WORDS[segment];
   if (looksLikeId(segment)) return 'Details';
@@ -22,6 +28,8 @@ const labelOf = (segment, roleSegment, path) => {
 /** Where the current page sits: Home, then each level down to this page. */
 export function Breadcrumb() {
   const pathname = usePathname() || '';
+  const [query, setQuery] = useState('');
+  useEffect(() => { setQuery(window.location.search); }, [pathname]);
   const { user } = useAuth();
   if (!pathname.startsWith('/dashboard')) return null;
 
@@ -38,7 +46,7 @@ export function Breadcrumb() {
         const last = index === rest.length - 1;
         const path = rest.slice(0, index + 1).join('/');
         const href = `/dashboard/${roleSegment}/${path}`;
-        const label = labelOf(segment, roleSegment, path);
+        const label = labelOf(segment, roleSegment, path, query);
         return (
           <React.Fragment key={href}>
             <ChevronRight className="mx-1.5 h-4 w-4 flex-shrink-0 text-slate-300" aria-hidden="true" />

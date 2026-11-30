@@ -174,6 +174,12 @@ export const resubmitProject = (projectId, payload) => request(
   'Unable to resubmit the project. Please try again.',
 );
 
+/** HQ Administrator: change the project directly (applied at once, recorded in its history). */
+export const adminEditProject = (projectId, payload) => request(
+  () => axiosInstance.patch(`/sanctions/${encodeURIComponent(projectId)}/admin-edit`, payload),
+  'Unable to save the changes. Please try again.',
+);
+
 export const createRevision = (projectId, payload) => request(
   () => axiosInstance.post(`/sanctions/${encodeURIComponent(projectId)}/revisions`, payload),
   'Unable to send the revision. Please try again.',

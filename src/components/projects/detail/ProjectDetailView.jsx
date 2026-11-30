@@ -1,7 +1,8 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Building2, CalendarDays, ChevronLeft, ClipboardList, IndianRupee, Lock, Printer, RefreshCw, Wallet } from 'lucide-react';
+import { Building2, CalendarDays, ChevronLeft, ClipboardList, IndianRupee, Lock, PencilLine, Printer, RefreshCw, Wallet } from 'lucide-react';
+import { isSystemAdmin } from '@/constants/roles';
 import { useAuth } from '@/hooks/useAuth';
 import { useProjectDetail } from '@/hooks/useProjects';
 import { Badge } from '@/components/ui/Badge';
@@ -195,6 +196,11 @@ export function ProjectDetailView({ projectId, backHref, backLabel = 'Back to pr
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
           </button>
+          {isSystemAdmin(user) && (project.departmentAllocations || []).length > 0 && (
+            <Link href={`/dashboard/admin/projects/create?edit=${project._id}`} className="inline-flex items-center gap-2 rounded-lg border border-violet-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-violet-800 transition-colors hover:bg-violet-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+              <PencilLine className="h-4 w-4" aria-hidden="true" /> Edit Project
+            </Link>
+          )}
           {renderActions?.(context)}
         </div>
       </header>

@@ -11,6 +11,7 @@ import { discardH56Report, downloadH56Report, fetchH56Report, forwardH56Report, 
 import { Head56Table, rowsWithHeadings } from './Head56Table';
 import { Head56Documents } from './Head56Documents';
 import { DownloadButtons, LevelPill, Tabs, lakh, moment, pct, useH56Base } from './shared';
+import { AdminCorrectionDialog } from '@/components/mpr/AdminCorrectionDialog';
 
 const DIALOGS = {
   forward: { title: 'Verify and forward this report?', confirm: 'Confirm', noteLabel: 'Remarks (optional)', min: 0, variant: 'success' },
@@ -44,6 +45,7 @@ export function Head56ReportView({ id }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [correcting, setCorrecting] = useState(false);
   const busyRef = useRef(false);
 
   const load = useCallback(() => {
@@ -145,7 +147,7 @@ export function Head56ReportView({ id }) {
       {report.review && <Notice tone="info" title={`${report.period} reviewed by the ${report.review.designation}`}>The month is closed. {report.review.remarks}</Notice>}
       {done && <Notice tone="success">{done}</Notice>}
 
-      {(p.canEdit || p.canDelete || p.canForward || p.canReturn || p.canReject || p.canReopen || p.returnBlockedReason || p.reopenBlockedReason) && (
+      {(p.canEdit || p.canDelete || p.canForward || p.canReturn || p.canReject || p.canReopen || p.canCorrect || p.returnBlockedReason || p.reopenBlockedReason || p.correctBlockedReason) && (
         <section className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm" aria-label="Actions">
           {p.canEdit && <Link href={`${base}/new?id=${report.id}`} className="inline-flex items-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-navy-light"><PencilLine className="h-4 w-4" aria-hidden="true" />{report.status === 'DRAFT' ? 'Continue Draft' : 'Correct & Resubmit'}</Link>}
           {p.canDelete && <ActionButton variant="secondary" icon={Trash2} onClick={() => show('discard')}>Discard Draft</ActionButton>}
@@ -153,8 +155,18 @@ export function Head56ReportView({ id }) {
           {p.canReturn && <ActionButton variant="secondary" icon={RotateCcw} onClick={() => show('return')}>Return to Maker</ActionButton>}
           {p.canReject && <ActionButton variant="secondary" icon={Ban} onClick={() => show('reject')}>Reject</ActionButton>}
           {p.canReopen && <ActionButton variant="secondary" icon={LockOpen} onClick={() => show('reopen')}>Reopen (authorised correction)</ActionButton>}
-          {(p.returnBlockedReason || p.reopenBlockedReason) && <p className="text-xs text-slate-500">{p.returnBlockedReason || p.reopenBlockedReason}</p>}
+          {p.canCorrect && <ActionButton variant="secondary" icon={ShieldCheck} onClick={() => setCorrecting(true)} className="!border-violet-300 !text-violet-800 hover:!bg-violet-50">Correct Figures</ActionButton>}
+          {(p.returnBlockedReason || p.reopenBlockedReason || p.correctBlockedReason) && <p className="text-xs text-slate-500">{p.returnBlockedReason || p.reopenBlockedReason || p.correctBlockedReason}</p>}
         </section>
+      )}
+      {p.canCorrect && (
+        <AdminCorrectionDialog
+          kind="head56"
+          id={report.id}
+          open={correcting}
+          onClose={() => setCorrecting(false)}
+          onDone={() => { setCorrecting(false); setDone('Figures corrected by the HQ Administrator.'); load(); }}
+        />
       )}
 
       <Tabs value={tab} onChange={setTab} tabs={[{ id: 'report', label: 'Prarup-2' }, { id: 'documents', label: `Documents (${report.documents.length})` }, { id: 'history', label: 'Verification & history' }]} />

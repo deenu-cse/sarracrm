@@ -12,6 +12,8 @@ const rowHasData = (row) => Boolean(row.department) || departmentTotal(row) > 0 
 /** Step 3 — Number of PIA and one department per PIA. */
 export function StepDepartments({ state, dispatch, errors, showErrors }) {
   const departments = useMasterList(fetchDepartments, 'departments');
+  // The HQ Administrator's direct edit keeps the departments: PIAs and reports are linked to them.
+  const locked = state.mode === 'admin';
   const [addConfig, setAddConfig] = useState(null);
   const [pendingCount, setPendingCount] = useState(null);
 
@@ -44,9 +46,11 @@ export function StepDepartments({ state, dispatch, errors, showErrors }) {
       title="PIA Departments"
       description="Choose how many Project Implementing Agencies (PIA) take part, then select one department for each."
     >
+      {locked && <div className="mb-5"><Notice tone="info">The departments of an existing project stay as they are: their PIAs and monthly reports are linked to them. Change their shares and activity targets in the next steps.</Notice></div>}
       <div className="max-w-xs">
         <Field id="pia-count" label="Number of PIA" required error={showErrors ? errors.piaCount : ''}>
           <select
+            disabled={locked}
             id="pia-count"
             value={state.piaCount || ''}
             onChange={(event) => changeCount(event.target.value ? Number(event.target.value) : null)}
@@ -95,6 +99,7 @@ export function StepDepartments({ state, dispatch, errors, showErrors }) {
                       onRetry={departments.reload}
                       invalid={Boolean(error)}
                       isOptionDisabled={(option) => taken.has(option.id)}
+                      disabled={locked}
                       onCreate={(name) => openAdd(index, name)}
                       aria-describedby={error ? `${id}-error` : undefined}
                     />
