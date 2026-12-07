@@ -5,7 +5,7 @@ import { NotificationProvider } from '@/contexts/NotificationContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 
 export const metadata = {
-  title: 'SARRA CRM Portal',
+  title: 'SARRA MIS-MPR Portal',
   description: 'Government of Uttarakhand - Spring and River Rejuvenation Authority',
 };
 

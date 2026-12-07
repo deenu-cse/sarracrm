@@ -50,8 +50,8 @@ export function DistrictHome() {
             <Card title="Awaiting your action" description={`Reports at the ${data.roleLabel} step, longest wait first.`} aside={<SeeAll href="/dashboard/dd/mpr-review" />} padded={false}>
               <ReportRows reports={data.reviewQueue} empty="No report is waiting for your action." />
             </Card>
-            <Card title="Pending actions by step" description="Reports of the district waiting at each Maker, Checker and Approver step.">
-              <PendingStages stages={data.pendingByStage} />
+            <Card title="MPR Overview">
+              <PendingStages stages={data.pendingByStage} tiers={['District', 'PIA']} />
             </Card>
           </div>
 

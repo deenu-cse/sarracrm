@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/Button';
 import { post } from '@/lib/api';
 import { Eye, EyeOff, AlertCircle, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { getDashboardRoute } from '@/lib/routes';
+import { CaptchaField, useCaptcha } from '@/components/auth/Captcha';
+import { BrandLogos } from '@/components/brand/BrandLogos';
 
 export default function LoginPage() {
   const [view, setView] = useState('login'); // login | forgot | otp | reset | success
@@ -20,6 +22,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const captcha = useCaptcha();
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
 
   const { login, isAuthenticated, user, isLoading } = useAuth();
   const router = useRouter();
@@ -46,12 +50,16 @@ export default function LoginPage() {
       setError('Please enter both email and password');
       return;
     }
+    if (!captchaAnswer.trim()) {
+      setError('Type the characters shown in the picture.');
+      return;
+    }
 
     resetMessages();
     setIsSubmitting(true);
 
     try {
-      const result = await login(email, password);
+      const result = await login(email, password, { token: captcha.token, answer: captchaAnswer.trim() });
       if (!result.success) {
         if (result.restricted) return;
         setError(result.message || 'Invalid email or password');
@@ -60,6 +68,9 @@ export default function LoginPage() {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsSubmitting(false);
+      // Each picture can be used once.
+      setCaptchaAnswer('');
+      captcha.refresh();
     }
   };
 
@@ -172,13 +183,14 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10">
+          <BrandLogos className="mb-8" />
           <div className="flex items-center gap-4 mb-12">
             <svg className="w-16 h-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
             <div>
               <h1 className="text-3xl font-bold tracking-wider">SARRA</h1>
-              <p className="text-blue-200 uppercase tracking-widest text-sm">CRM Portal</p>
+              <p className="text-blue-200 uppercase tracking-widest text-sm font-bold">MIS-MPR Portal</p>
             </div>
           </div>
 
@@ -219,7 +231,8 @@ export default function LoginPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
-            <h1 className="text-3xl font-bold text-navy">SARRA Portal</h1>
+            <BrandLogos size="sm" className="mb-3 justify-center" />
+            <h1 className="text-3xl font-bold text-navy">SARRA MIS-MPR Portal</h1>
             <p className="text-slate-500">Government of Uttarakhand</p>
           </div>
 
@@ -303,6 +316,8 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
+
+              <CaptchaField captcha={captcha} value={captchaAnswer} onChange={setCaptchaAnswer} id="login-captcha" />
 
               <Button
                 type="submit"

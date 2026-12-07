@@ -3,6 +3,9 @@ import React, { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { NumericInput } from '@/components/ui/NumericInput';
+import { MoneyUnitToggle } from '@/components/ui/MoneyUnitToggle';
+import { formatMoney, unitCaption, useMoneyUnit } from '@/lib/moneyUnit';
+import { UnitMoneyInput } from './UnitMoneyInput';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { createDepartment, fetchDepartments, fetchHeadActivities } from '@/lib/projectApi';
 import { formatIndian, formatLakh, lakhToRupees, sumMoney } from '@/lib/numeric';
@@ -70,16 +73,16 @@ function AddDepartmentDialog({ open, onClose, usedIds, onAdd }) {
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field id="extra-dept-share" label="Department Share">
-              <NumericInput id="extra-dept-share" value={deptShare} onChange={setDeptShare} maxDecimals={MONEY_DECIMALS} formatOnBlur prefix="₹" suffix="Lakh" placeholder="0.00" invalid={Boolean(attempted && shareError)} />
+              <UnitMoneyInput id="extra-dept-share" value={deptShare} onChange={setDeptShare} formatOnBlur placeholder="0.00" invalid={Boolean(attempted && shareError)} />
             </Field>
             <Field id="extra-sarra-share" label="SARRA Share">
-              <NumericInput id="extra-sarra-share" value={sarraShare} onChange={setSarraShare} maxDecimals={MONEY_DECIMALS} formatOnBlur prefix="₹" suffix="Lakh" placeholder="0.00" invalid={Boolean(attempted && shareError)} />
+              <UnitMoneyInput id="extra-sarra-share" value={sarraShare} onChange={setSarraShare} formatOnBlur placeholder="0.00" invalid={Boolean(attempted && shareError)} />
             </Field>
           </div>
           <FieldError message={attempted ? shareError : ''} />
           <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 text-sm">
             <span className="font-medium text-slate-600">Total</span>
-            <span className="font-bold tabular-nums text-slate-900">{formatLakh(total)}</span>
+            <span className="font-bold tabular-nums text-slate-900">{formatMoney(total)}</span>
           </div>
           <div className="flex justify-end gap-3 pt-1">
             <ActionButton variant="secondary" onClick={close}>Cancel</ActionButton>
@@ -101,6 +104,7 @@ function AddDepartmentDialog({ open, onClose, usedIds, onAdd }) {
 
 /** Step 5 — Activity targets, one department at a time, for the selected Head. */
 export function StepActivities({ state, dispatch, onBack, onComplete }) {
+  useMoneyUnit(); // amounts follow the Rupees / Thousand / Lakh / Crore switch
   const activities = useMasterList(() => fetchHeadActivities(state.head.id), state.head ? state.head.id : null);
   const [direction, setDirection] = useState('forward');
   const [attempted, setAttempted] = useState({});
@@ -148,8 +152,8 @@ export function StepActivities({ state, dispatch, onBack, onComplete }) {
       step={5}
       title="Department-wise Activities"
       description="Enter the physical and financial targets for each department. Activities and units come from the selected Head."
-      aside={state.mode === 'revise' ? (
-        <span className="text-xs text-slate-400">Departments cannot be added by a revision</span>
+      aside={['revise', 'admin'].includes(state.mode) ? (
+        <span className="text-xs text-slate-400">Departments cannot be added {state.mode === 'admin' ? 'to an existing project' : 'by a revision'}</span>
       ) : count < MAX_PIA ? (
         <ActionButton variant="secondary" size="sm" icon={Plus} onClick={() => setAddOpen(true)}>Add Department</ActionButton>
       ) : (
@@ -157,6 +161,7 @@ export function StepActivities({ state, dispatch, onBack, onComplete }) {
       )}
     >
       <div ref={topRef} className="scroll-mt-28">
+        <div className="mb-4 flex justify-end"><MoneyUnitToggle compact /></div>
         {/* Progress */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-slate-800">
@@ -222,9 +227,9 @@ export function StepActivities({ state, dispatch, onBack, onComplete }) {
               </span>
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Stat label="Department Share" value={formatLakh(row.deptShare)} />
-              <Stat label="SARRA Share" value={formatLakh(row.sarraShare)} />
-              <Stat label="Total Allocation" value={formatLakh(departmentTotal(row))} sub={lakhToRupees(departmentTotal(row))} emphasis />
+              <Stat label="Department Share" value={formatMoney(row.deptShare)} />
+              <Stat label="SARRA Share" value={formatMoney(row.sarraShare)} />
+              <Stat label="Total Allocation" value={formatMoney(departmentTotal(row))} sub={lakhToRupees(departmentTotal(row))} emphasis />
               <Stat label="Activities Entered" value={`${check.entered} of ${activities.items.length || '—'}`} />
             </dl>
           </div>
@@ -254,7 +259,7 @@ export function StepActivities({ state, dispatch, onBack, onComplete }) {
                       <th scope="col" className="px-4 py-3">Name of Activity</th>
                       <th scope="col" className="w-24 px-4 py-3">Unit</th>
                       <th scope="col" className="w-40 px-4 py-3 text-right">Physical Target</th>
-                      <th scope="col" className="w-48 px-4 py-3 text-right">Financial Target (₹ Lakh)</th>
+                      <th scope="col" className="w-48 px-4 py-3 text-right">Financial Target ({unitCaption()})</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -285,13 +290,11 @@ export function StepActivities({ state, dispatch, onBack, onComplete }) {
                             )}
                           </td>
                           <td className="px-4 py-1.5">
-                            <NumericInput
-                              aria-label={`${activity.name}: financial target in lakh rupees`}
+                            <UnitMoneyInput
+                              aria-label={`${activity.name}: financial target`}
                               value={entry.financial}
                               onChange={(value) => setActivity(activity.code, 'financial', value)}
-                              maxDecimals={MONEY_DECIMALS}
                               formatOnBlur
-                              prefix="₹"
                               placeholder="0.00"
                               invalid={over && Number(entry.financial) > 0}
                             />
@@ -305,12 +308,12 @@ export function StepActivities({ state, dispatch, onBack, onComplete }) {
 
               {/* Totals */}
               <dl className={`mt-4 grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-3 ${over ? 'border-red-200 bg-red-50/60' : 'border-slate-200 bg-white'}`} aria-live="polite">
-                <Stat label="Department Total (allocated)" value={formatLakh(check.allocated)} />
-                <Stat label="Activity Financial Total" value={formatLakh(check.planned)} />
+                <Stat label="Department Total (allocated)" value={formatMoney(check.allocated)} />
+                <Stat label="Activity Financial Total" value={formatMoney(check.planned)} />
                 <div className="min-w-0">
                   <dt className="text-xs font-medium text-slate-500">{over ? 'Over allocation by' : 'Remaining to assign'}</dt>
                   <dd className={`mt-0.5 text-sm font-bold tabular-nums ${over ? 'text-red-700' : check.remaining === 0 ? 'text-emerald-700' : 'text-amber-700'}`}>
-                    {over ? '▲ ' : ''}₹ {formatIndian(Math.abs(check.remaining), { minDecimals: 2 })} Lakh
+                    {over ? '▲ ' : ''}{formatMoney(Math.abs(check.remaining))}
                   </dd>
                 </div>
               </dl>

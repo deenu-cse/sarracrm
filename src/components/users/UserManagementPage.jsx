@@ -239,7 +239,7 @@ export function UserManagementPage({ newHref }) {
                       </td>
                       <td className="px-3 py-3 text-slate-700">
                         <p>{account.district || (account.role === USER_ROLES.SUPER_ADMIN ? 'State' : 'All districts')}</p>
-                        {account.department && <p className="text-xs text-slate-500">{account.department}</p>}
+                        {account.department && <p className="text-xs text-slate-500">{account.departmentOther ? `${account.departmentOther} (${account.department})` : account.department}</p>}
                       </td>
                       <td className="px-3 py-3"><StatusCell user={account} /></td>
                       <td className="px-5 py-3">

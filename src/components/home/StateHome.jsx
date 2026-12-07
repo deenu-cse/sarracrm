@@ -1,11 +1,11 @@
 "use client";
 import React from 'react';
 import Link from 'next/link';
-import { BarChart3, CalendarClock, ListChecks, Lock, ScrollText, UserPlus, Users } from 'lucide-react';
+import { BarChart3, CalendarClock, IndianRupee, ListChecks, Lock, ScrollText, UserPlus, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { DataTable } from '@/components/analytics/AnalyticsParts';
-import { ProjectOverview } from '@/components/projects/ProjectOverview';
-import { ActionLink, Card, Empty, HomeShell, Metric, MoneyFlow, PendingStages, ReportRows, SeeAll, TaskList, TrendBars, ago, lakh, rowLink, shortLakh, td, th, useHome } from './HomeKit';
+import { PROJECT_GROUPS, ProjectOverview } from '@/components/projects/ProjectOverview';
+import { ActionLink, Card, Empty, HomeShell, MoneyFlow, PendingStages, ReportRows, SeeAll, TaskList, TrendBars, ago, lakh, rowLink, shortLakh, td, th, useHome } from './HomeKit';
 
 /** District-wise comparison in the report design: sanctioned, expenditure and balance, progress and reports. */
 export const DISTRICT_COLUMNS = [
@@ -20,7 +20,7 @@ export const DISTRICT_COLUMNS = [
 ];
 
 const ROLE_TEXT = {
-  MAKER: { line: 'SARRA HQ · Maker', empty: 'No returned project, project to forward or report to compile is waiting on you.' },
+  MAKER: { line: 'SARRA HQ · Maker', empty: 'No returned project or report to compile is waiting on you.' },
   CHECKER: { line: 'SARRA HQ · Checker', empty: 'No project, target revision or report is waiting for your verification.' },
   APPROVER: { line: 'SARRA HQ · Approver', empty: 'No project, target revision, report or closure is waiting for your approval.' },
   ADMIN: { line: 'SARRA HQ · Administrator', empty: 'Every district with projects has an active District Maker.' },
@@ -43,52 +43,35 @@ export function StateHome() {
     ADMIN: <><ActionLink href="/dashboard/admin/audit-logs" icon={ScrollText}>Audit Logs</ActionLink><ActionLink href="/dashboard/admin/users/new" icon={UserPlus} primary>Add User</ActionLink></>,
   }[role];
 
-  const metrics = k && {
-    MAKER: [
-      ['Projects created', String(k.projects), `${k.pendingChecker} with Checker · ${k.pendingApprover} with Approver`, 'default', STAGE_HREF],
-      ['Returned to you', String(k.returned), 'To correct and resubmit', k.returned ? 'danger' : 'default', `${STAGE_HREF}?group=REJECTED`],
-      ['Reports to compile', String(k.myActions), `${k.mprInReview} in verification across the State`, k.myActions ? 'warning' : 'default', '/dashboard/admin/mprs'],
-      ['Sanctioned amount', lakh(k.sanctionedLakh), `${k.sanctioned} sanctioned project${k.sanctioned === 1 ? '' : 's'}`],
-    ],
-    CHECKER: [
-      ['Projects to verify', String(k.pendingChecker), 'DPR, targets and allocation', k.pendingChecker ? 'warning' : 'default', `${STAGE_HREF}?group=PENDING`],
-      ['Reports to verify', String(k.myActions), 'State-level data consistency', k.myActions ? 'warning' : 'default', '/dashboard/admin/mprs'],
-      ['Sanctioned', String(k.sanctioned), lakh(k.sanctionedLakh)],
-      ['Returned to Maker', String(k.returned), 'Back with the HQ Maker'],
-    ],
-    APPROVER: [
-      ['Projects to sanction', String(k.pendingApprover), 'Verified by the HQ Checker', k.pendingApprover ? 'warning' : 'default', `${STAGE_HREF}?group=PENDING`],
-      ['Reports for final approval', String(k.myActions), `${k.mprVerified} verified by State so far`, k.myActions ? 'warning' : 'default', '/dashboard/admin/mprs'],
-      ['Active projects', String(k.inProgress), `${k.physicalPercent}% average physical progress`],
-      ['Closed', String(k.closed), 'Completed and closed'],
-    ],
-    ADMIN: [
-      ['Users', String(data.users?.total ?? 0), `${data.users?.active ?? 0} active`, 'default', '/dashboard/admin/users'],
-      ['Account requests', String(data.users?.pendingApproval ?? 0), 'Awaiting a tier Approver', data.users?.pendingApproval ? 'warning' : 'default', '/dashboard/admin/users'],
-      ['Projects', String(k.projects), `${k.sanctioned} sanctioned · ${k.closed} closed`, 'default', STAGE_HREF],
-      ['Sanctioned amount', lakh(k.sanctionedLakh), `${lakh(k.spentLakh)} spent`],
-    ],
-  }[role];
-
   return (
     <HomeShell home={home} roleLine={text.line} actions={actions}>
       {data && (
         <>
           <TaskList tasks={data.tasks} emptyText={text.empty} />
 
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {metrics.map(([label, value, sub, tone, href]) => <Metric key={label} label={label} value={value} sub={sub} tone={tone} href={href} />)}
-          </dl>
-
           {role !== 'ADMIN' && data.reviewQueue?.length > 0 && (
-            <Card title="Reports awaiting your action" description={`At the ${data.roleLabel} step, longest wait first.`} aside={<SeeAll href="/dashboard/admin/mprs" />} padded={false}>
+            <Card collapsible storageKey="hq-queue" title="Reports awaiting your action" aside={<SeeAll href="/dashboard/admin/mprs" />} padded={false}>
               <ReportRows reports={data.reviewQueue} empty="Nothing is waiting." />
             </Card>
           )}
 
+          <Card collapsible storageKey="hq-overview" title="Project Overview" aside={<SeeAll href={STAGE_HREF}>Project Status</SeeAll>}>
+            <ProjectOverview
+              groups={PROJECT_GROUPS.filter((group) => group.key !== 'REJECTED')}
+              counts={{ '': k.projects, PENDING: k.pendingChecker + k.pendingApprover, APPROVED: k.sanctioned }}
+              hrefFor={(group) => (group ? `${STAGE_HREF}?group=${group}` : STAGE_HREF)}
+              extra={[{ key: 'AMOUNT', label: 'Sanctioned Amount', sub: `${k.sanctioned} sanctioned project${k.sanctioned === 1 ? '' : 's'}`, icon: IndianRupee, color: 'violet', value: lakh(k.sanctionedLakh), href: '/dashboard/admin/analytics' }]}
+            />
+          </Card>
+
+          <Card collapsible storageKey="hq-mpr" title="MPR Overview" aside={<SeeAll href="/dashboard/admin/mprs">MPR verification</SeeAll>}>
+            <PendingStages stages={data.pendingByStage} tiers={['HQ', 'District']} />
+            <p className="mt-3 text-xs text-slate-500">{k.mprVerified} verified by State · {k.mprReturned} returned for correction.</p>
+          </Card>
+
           {role === 'ADMIN' && data.users && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-              <Card className="lg:col-span-3" title="Users by tier and role" description="Active accounts out of all accounts in each role." aside={<SeeAll href="/dashboard/admin/users">Manage users</SeeAll>} padded={false}>
+              <Card collapsible storageKey="hq-users" className="lg:col-span-3" title="Users by tier and role" aside={<SeeAll href="/dashboard/admin/users">Manage users</SeeAll>} padded={false}>
                 <table className="w-full">
                   <caption className="sr-only">Users by role</caption>
                   <thead><tr className="border-b border-slate-100 bg-slate-50/70"><th scope="col" className={`${th} pl-5`}>Role</th><th scope="col" className={`${th} text-right`}>Active</th><th scope="col" className={`${th} pr-5 text-right`}>All</th></tr></thead>
@@ -103,7 +86,7 @@ export function StateHome() {
                   </tbody>
                 </table>
               </Card>
-              <Card className="lg:col-span-2" title="Newest accounts" padded={false}>
+              <Card collapsible storageKey="hq-newest" className="lg:col-span-2" title="Newest accounts" padded={false}>
                 {data.users.recent.length === 0 ? <div className="p-5"><Empty>No accounts yet.</Empty></div> : (
                   <ul className="divide-y divide-slate-100">
                     {data.users.recent.map((account) => (
@@ -118,51 +101,41 @@ export function StateHome() {
             </div>
           )}
 
-          <Card title="Project Overview" description="Every project of the State: pending with HQ, approved (sanctioned) or rejected (returned to the HQ Maker)." aside={<SeeAll href={STAGE_HREF}>Project Status</SeeAll>}>
-            <ProjectOverview
-              counts={{ '': k.projects, PENDING: k.pendingChecker + k.pendingApprover, APPROVED: k.sanctioned, REJECTED: k.returned }}
-              hrefFor={(group) => (group ? `${STAGE_HREF}?group=${group}` : STAGE_HREF)}
-            />
-          </Card>
-
-          <Card title="MPR pending actions by step" description="Reports of the whole State waiting at each Maker, Checker and Approver step of the three tiers." aside={<SeeAll href="/dashboard/admin/mprs">MPR verification</SeeAll>}>
-            <PendingStages stages={data.pendingByStage} />
-            <p className="mt-3 text-xs text-slate-500">{k.mprVerified} verified by State · {k.mprReturned} returned for correction.</p>
-          </Card>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Card title="State funds" description="Sanctioned projects, all 13 districts." aside={<SeeAll href="/dashboard/admin/analytics"><BarChart3 className="h-3 w-3" aria-hidden="true" /> Analytics</SeeAll>}>
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <Card collapsible storageKey="hq-funds" title="State Funds" aside={<SeeAll href="/dashboard/admin/analytics"><BarChart3 className="h-3 w-3" aria-hidden="true" /> Analytics</SeeAll>}>
               <MoneyFlow sanctionedLakh={k.sanctionedLakh} spentLakh={k.spentLakh} balanceLakh={k.balanceLakh} />
             </Card>
-            <Card title="Last six months" description="Expenditure reported each month, with reports filed and verified.">
+            <Card collapsible storageKey="hq-trend" title="Last Six Months">
               <TrendBars trend={data.trend} />
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 gap-6">
-            <Card title="Recently changed projects" aside={<SeeAll href={STAGE_HREF} />} padded={false}>
-              {data.recentProjects.length === 0 ? <div className="p-5"><Empty>No project has been created yet.</Empty></div> : (
-                <ul className="divide-y divide-slate-100">
-                  {data.recentProjects.map((project) => (
-                    <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+          <Card collapsible storageKey="hq-recent" title="Recently Created Project & Status" aside={<SeeAll href={STAGE_HREF} />} padded={false}>
+            {data.recentProjects.length === 0 ? <div className="p-5"><Empty>No project has been created yet.</Empty></div> : (
+              <ol className="divide-y divide-slate-100">
+                {data.recentProjects.map((project, index) => (
+                  <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                    <span className="flex min-w-0 items-start gap-3">
+                      <span className="w-6 flex-shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-slate-400">{index + 1}</span>
                       <span className="min-w-0">
                         <Link href={project.href} className={`block max-w-xs truncate text-sm ${rowLink}`}>{project.name}</Link>
-                        <span className="block truncate text-xs text-slate-500"><span className="font-mono">{project.code}</span> · {project.district} · changed {ago(project.updatedAt)}</span>
+                        <span className="block truncate text-xs text-slate-500"><span className="font-mono">{project.code}</span> · {project.district} · created {ago(project.createdAt || project.updatedAt)}</span>
                       </span>
-                      <span className="flex items-center gap-3">
-                        <span className="text-sm font-semibold tabular-nums text-slate-700">{shortLakh(project.totalLakh)}</span>
-                        {project.closed ? <span className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700"><Lock className="h-3 w-3" aria-hidden="true" /> Closed</span> : <Badge status={project.status} kind="project" />}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-            <Card title="District-wise comparison" description="Sanctioned amount, expenditure and balance, physical progress and reports in verification." aside={<SeeAll href="/dashboard/admin/deadlines"><CalendarClock className="h-3 w-3" aria-hidden="true" /> Deadlines</SeeAll>} padded={false}>
-              <DataTable rows={data.districts} columns={DISTRICT_COLUMNS} rowKey={(row) => row.name} caption="Districts" csvName="district_comparison.csv"
-                defaultSort={{ key: 'name', direction: 'asc' }} minWidth={820} emptyText="No sanctioned project yet." />
-            </Card>
-          </div>
+                    </span>
+                    <span className="flex items-center gap-3">
+                      <span className="text-sm font-semibold tabular-nums text-slate-700">{shortLakh(project.totalLakh)}</span>
+                      {project.closed ? <span className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700"><Lock className="h-3 w-3" aria-hidden="true" /> Closed</span> : <Badge status={project.status} kind="project" />}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
+
+          <Card collapsible storageKey="hq-districts" title="District-wise Comparison" aside={<SeeAll href="/dashboard/admin/deadlines"><CalendarClock className="h-3 w-3" aria-hidden="true" /> Deadlines</SeeAll>} padded={false}>
+            <DataTable rows={data.districts} columns={DISTRICT_COLUMNS} rowKey={(row) => row.name} caption="Districts" csvName="district_comparison.csv"
+              defaultSort={{ key: 'name', direction: 'asc' }} minWidth={820} emptyText="No sanctioned project yet." />
+          </Card>
         </>
       )}
     </HomeShell>

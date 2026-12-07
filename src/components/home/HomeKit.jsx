@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ArrowRight, CheckCircle2, Info, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, ChevronDown, Info, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import axiosInstance from '@/lib/axiosInstance';
 import { request } from '@/lib/projectApi';
@@ -113,22 +113,47 @@ export function ActionLink({ href, icon: Icon, children, primary = false }) {
   );
 }
 
-export function Card({ title, description, aside, children, padded = true, className = '' }) {
+const OPEN_KEY = 'sarra.home.open';
+const readOpen = () => { try { return JSON.parse(window.localStorage.getItem(OPEN_KEY) || '{}') || {}; } catch { return {}; } };
+const writeOpen = (key, open) => { try { window.localStorage.setItem(OPEN_KEY, JSON.stringify({ ...readOpen(), [key]: open })); } catch { /* storage unavailable */ } };
+
+/**
+ * A dashboard section. With `collapsible` (and a `storageKey`) only its title shows until it is
+ * clicked; whether it is open is remembered on this computer.
+ */
+export function Card({ title, description, aside, children, padded = true, className = '', collapsible = false, storageKey, defaultOpen = false }) {
+  const [open, setOpen] = useState(!collapsible || defaultOpen);
+  useEffect(() => {
+    if (!collapsible || !storageKey) return;
+    const saved = readOpen()[storageKey];
+    if (typeof saved === 'boolean') setOpen(saved);
+  }, [collapsible, storageKey]);
+  const toggle = () => setOpen((current) => { if (storageKey) writeOpen(storageKey, !current); return !current; });
+  const bodyId = storageKey ? `section-${storageKey}` : undefined;
+  const heading = (
+    <span className="flex min-w-0 items-start gap-2.5">
+      <span className="mt-0.5 h-5 w-1.5 flex-shrink-0 rounded-full bg-gradient-to-b from-blue-600 to-emerald-500" aria-hidden="true" />
+      <span className="min-w-0">
+        <h2 className="text-lg font-extrabold text-navy">{title}</h2>
+        {description && <span className="mt-0.5 block text-xs font-medium text-slate-500">{description}</span>}
+      </span>
+    </span>
+  );
   return (
     <section className={`overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>
       {(title || aside) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-5 py-4">
-          <div className="flex min-w-0 items-start gap-2.5">
-            <span className="mt-0.5 h-5 w-1.5 flex-shrink-0 rounded-full bg-gradient-to-b from-blue-600 to-emerald-500" aria-hidden="true" />
-            <div className="min-w-0">
-              <h2 className="text-lg font-extrabold text-navy">{title}</h2>
-              {description && <p className="mt-0.5 text-xs font-medium text-slate-500">{description}</p>}
-            </div>
-          </div>
+        <header className={`flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-slate-50 to-white px-5 py-4 ${open ? 'border-b border-slate-100' : ''}`}>
+          {collapsible ? (
+            <button type="button" onClick={toggle} aria-expanded={open} aria-controls={bodyId} className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-navy/40">
+              {heading}
+              <ChevronDown className={`ml-1 h-5 w-5 flex-shrink-0 text-slate-400 transition-transform duration-200 group-hover:text-navy ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+              <span className="sr-only">{open ? 'Hide' : 'Show'}</span>
+            </button>
+          ) : heading}
           {aside}
         </header>
       )}
-      <div className={padded ? 'p-5' : ''}>{children}</div>
+      {open && <div id={bodyId} className={padded ? 'p-5' : ''}>{children}</div>}
     </section>
   );
 }
@@ -318,29 +343,46 @@ export function FilingCard({ period, expected, filed, overdue, href }) {
 
 const TIER_OF_OWNER = (owner) => (owner?.startsWith('HQ') ? 'HQ' : owner?.startsWith('District') ? 'District' : 'PIA');
 
-/** Reports waiting at each step of the chain: the pending Maker, Checker and Approver actions. */
-export function PendingStages({ stages = [] }) {
-  const total = stages.reduce((sum, stage) => sum + stage.count, 0);
-  if (!stages.length || total === 0) return <Empty>No report is waiting at any verification step.</Empty>;
-  const groups = ['PIA', 'District', 'HQ'].map((tier) => ({ tier, rows: stages.filter((stage) => TIER_OF_OWNER(stage.owner) === tier) })).filter((group) => group.rows.length);
+const STEP_COLOR = { Maker: 'blue', Checker: 'amber', Approver: 'green' };
+const TIER_NAME = { PIA: 'PIA', District: 'District', HQ: 'HQ' };
+
+/**
+ * MPR Overview: reports waiting with each Maker, Checker and Approver, one tier at a time.
+ * `tiers` are the tabs this dashboard offers (HQ: HQ and District; District: District and PIA).
+ */
+export function PendingStages({ stages = [], tiers = ['PIA', 'District', 'HQ'] }) {
+  const [tier, setTier] = useState(tiers[0]);
+  const rowsOf = (name) => stages.filter((stage) => TIER_OF_OWNER(stage.owner) === name);
+  const totalOf = (name) => rowsOf(name).reduce((sum, stage) => sum + stage.count, 0);
+  const rows = rowsOf(tier);
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      {groups.map((group) => (
-        <div key={group.tier} className="rounded-lg border border-slate-200">
-          <p className="border-b border-slate-100 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">{group.tier}</p>
-          <ul className="divide-y divide-slate-100">
-            {group.rows.map((stage) => (
-              <li key={stage.status} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                <span className="text-slate-700">{stage.owner}</span>
-                <span className="text-right">
-                  <span className={`block font-bold tabular-nums ${stage.count ? 'text-slate-900' : 'text-slate-300'}`}>{stage.count}</span>
-                  {stage.count > 0 && <span className={`block text-[11px] ${stage.oldestDays > 5 ? 'text-red-700' : 'text-slate-400'}`}>oldest {stage.oldestDays}d</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
+    <div>
+      {tiers.length > 1 && (
+        <div role="tablist" aria-label="Tier" className="mb-4 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          {tiers.map((name) => (
+            <button key={name} type="button" role="tab" aria-selected={tier === name} onClick={() => setTier(name)}
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy/40 ${tier === name ? 'bg-navy text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-navy'}`}>
+              {TIER_NAME[name]}
+              <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${tier === name ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>{totalOf(name)}</span>
+            </button>
+          ))}
         </div>
-      ))}
+      )}
+      {rows.length === 0 ? <Empty>No report is waiting at this tier.</Empty> : (
+        <ul className={`grid grid-cols-1 gap-3 ${rows.length > 3 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
+          {rows.map((stage) => {
+            const step = stage.owner?.split(' ').pop();
+            const c = CARD_COLORS[STEP_COLOR[step] || 'violet'];
+            return (
+              <li key={stage.status} className={`rounded-2xl border px-4 py-3.5 shadow-sm ${c.card}`}>
+                <p className={`text-[15px] font-extrabold ${c.label}`}>{stage.owner}</p>
+                <p className={`mt-1 text-3xl font-black tabular-nums ${stage.count ? 'text-slate-900' : 'text-slate-300'}`}>{stage.count}</p>
+                <p className={`text-xs font-semibold ${stage.count && stage.oldestDays > 5 ? 'text-red-700' : 'text-slate-500'}`}>{stage.count ? `oldest waiting ${stage.oldestDays} day${stage.oldestDays === 1 ? '' : 's'}` : 'nothing waiting'}</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

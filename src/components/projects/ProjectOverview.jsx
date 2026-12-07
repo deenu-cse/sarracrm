@@ -28,13 +28,15 @@ export const groupCounts = (byStage = {}, total = 0) => {
 /**
  * Total / Pending / Approved / Rejected projects, each in its own colour.
  * With `onSelect` the boxes filter the list (the selected one is outlined); with `hrefFor` they are links.
+ * `groups` picks the boxes (the dashboard leaves out Rejected); `extra` adds boxes such as the
+ * sanctioned amount: { key, label, sub, icon, color, value, href }.
  */
-export function ProjectOverview({ counts, selected, onSelect, hrefFor }) {
+export function ProjectOverview({ counts, selected, onSelect, hrefFor, groups = PROJECT_GROUPS, extra = [] }) {
+  const boxes = [...groups.map((group) => ({ ...group, value: counts?.[group.key] })), ...extra];
   return (
     <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {PROJECT_GROUPS.map(({ key, label, sub, icon: Icon, color }) => {
+      {boxes.map(({ key, label, sub, icon: Icon, color, value, href }) => {
         const c = CARD_COLORS[color];
-        const value = counts?.[key];
         const isSelected = onSelect && selected === key;
         const cls = `block h-full w-full rounded-2xl border px-4 py-4 text-left shadow-sm transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-navy/50 ${c.card} ${isSelected ? 'ring-2 ring-offset-2 ring-navy' : ''}`;
         const body = (
@@ -43,15 +45,15 @@ export function ProjectOverview({ counts, selected, onSelect, hrefFor }) {
               <span className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-white shadow ${c.disc}`} aria-hidden="true"><Icon className="h-5 w-5" /></span>
               <span className={`text-base font-extrabold leading-tight ${c.label}`}>{label}</span>
             </span>
-            <span className="mt-3 block text-4xl font-black tabular-nums text-slate-900">{value ?? '—'}</span>
+            <span className={`mt-3 block break-words font-black tabular-nums text-slate-900 ${String(value ?? '').length > 14 ? 'text-xl' : String(value ?? '').length > 9 ? 'text-2xl' : 'text-4xl'}`}>{value ?? '—'}</span>
             <span className="mt-1 block text-xs font-semibold text-slate-600">{sub}</span>
           </>
         );
         return (
           <li key={key || 'total'}>
-            {onSelect
+            {onSelect && !href
               ? <button type="button" aria-pressed={isSelected} onClick={() => onSelect(key)} className={cls}>{body}</button>
-              : <Link href={hrefFor(key)} className={cls}>{body}</Link>}
+              : <Link href={href || hrefFor(key)} className={cls}>{body}</Link>}
           </li>
         );
       })}
