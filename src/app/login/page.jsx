@@ -183,15 +183,10 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10">
-          <BrandLogos className="mb-8" />
-          <div className="flex items-center gap-4 mb-12">
-            <svg className="w-16 h-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            <div>
-              <h1 className="text-3xl font-bold tracking-wider">SARRA</h1>
-              <p className="text-blue-200 uppercase tracking-widest text-sm font-bold">MIS-MPR Portal</p>
-            </div>
+          <BrandLogos className="mb-6" />
+          <div className="mb-10">
+            <h1 className="text-3xl font-extrabold tracking-wider">SARRA</h1>
+            <p className="text-blue-200 uppercase tracking-widest text-sm font-bold">MIS-MPR Portal</p>
           </div>
 
           <h2 className="text-4xl font-bold leading-tight mb-4">
@@ -225,13 +220,8 @@ export default function LoginPage() {
 
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white">
         <div className="w-full max-w-md">
-          <div className="lg:hidden mb-8 flex flex-col items-center">
-            <div className="w-16 h-16 bg-navy rounded-xl flex items-center justify-center mb-4 shadow-lg">
-              <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <BrandLogos size="sm" className="mb-3 justify-center" />
+          <div className="lg:hidden mb-8 flex flex-col items-center text-center">
+            <BrandLogos size="sm" className="mb-4 justify-center" />
             <h1 className="text-3xl font-bold text-navy">SARRA MIS-MPR Portal</h1>
             <p className="text-slate-500">Government of Uttarakhand</p>
           </div>
