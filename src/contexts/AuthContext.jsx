@@ -99,11 +99,12 @@ export const AuthProvider = ({ children }) => {
     getMe();
   }, [getMe]);
 
-  const login = async (email, password) => {
+  // `captcha` = { token, answer } of the picture captcha on the sign-in page.
+  const login = async (email, password, captcha = {}) => {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, captchaToken: captcha.token, captchaAnswer: captcha.answer }),
       credentials: 'include'
     });
     const data = await res.json();

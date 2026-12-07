@@ -6,8 +6,53 @@ import {
   fetchDistricts, fetchBlocks, fetchGramPanchayats, fetchVillages,
   createBlock, createGramPanchayat, createVillage,
 } from '@/lib/projectApi';
+import { normalizeText } from '@/components/ui/SearchableSelect';
 import { AddMasterDialog } from './AddMasterDialog';
-import { Field, Notice, StepCard, useMasterList } from './parts';
+import { ActionButton, Field, Notice, StepCard, inputClass, useMasterList } from './parts';
+
+/** "Village is not in the list": write its name; it is added under the selected Gram Panchayat and selected. */
+function TypedVillage({ gramPanchayat, villages, onAdded }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const done = (record) => { onAdded(record); setName(''); setOpen(false); setError(''); };
+  const add = async () => {
+    const clean = name.replace(/\s+/g, ' ').trim();
+    if (clean.length < 2) { setError('Write the village name (at least 2 characters).'); return; }
+    const existing = villages.items.find((item) => normalizeText(item.name) === normalizeText(clean));
+    if (existing) { done(existing); return; }
+    setBusy(true);
+    setError('');
+    try {
+      const created = await createVillage(gramPanchayat.id, clean);
+      villages.reload();
+      done(created);
+    } catch (err) {
+      if (err?.data?.existing?.id) done(err.data.existing);
+      else setError(err?.message || 'Unable to add the village. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-2">
+      <label className="flex items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" checked={open} onChange={(event) => { setOpen(event.target.checked); setError(''); }} className="h-4 w-4 rounded border-slate-300 text-navy focus:ring-navy/40" />
+        Village is not in the list — write its name
+      </label>
+      {open && (!gramPanchayat
+        ? <p className="mt-2 text-xs font-medium text-amber-800">Select the block and Gram Panchayat first; the village is added under that Gram Panchayat.</p>
+        : (
+          <div className="mt-2 flex flex-wrap items-start gap-2">
+            <input aria-label="Village name" value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); add(); } }} maxLength={80} placeholder={`Village in ${gramPanchayat.name}`} className={`${inputClass(Boolean(error))} min-w-[12rem] flex-1`} />
+            <ActionButton variant="secondary" loading={busy} onClick={add}>Add village</ActionButton>
+            {error && <p role="alert" className="w-full text-xs font-medium text-red-700">{error}</p>}
+          </div>
+        ))}
+    </div>
+  );
+}
 
 /** Step 1 — District → Block → Gram Panchayat → Village. */
 export function StepLocation({ state, dispatch, errors, showErrors }) {
@@ -157,6 +202,7 @@ export function StepLocation({ state, dispatch, errors, showErrors }) {
             onCreate={(name) => openAdd('village', name)}
             aria-describedby={errorFor('village') ? 'loc-village-error' : undefined}
           />
+          <TypedVillage gramPanchayat={gramPanchayat} villages={villages} onAdded={(record) => setLevel('village', record)} />
         </Field>
       </div>
 

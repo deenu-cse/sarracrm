@@ -8,6 +8,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useT } from '@/contexts/LanguageContext';
 import { navLinksFor, navMenuFor } from '@/constants/nav';
 import { roleLabelOf } from '@/constants/roles';
+import { Logo } from '@/components/brand/BrandLogos';
 import { fetchMprQueue } from '@/lib/mprApi';
 import { fetchH56Queue } from '@/lib/head56Api';
 import { fetchMeetingQueue } from '@/lib/formsApi';
@@ -154,11 +155,15 @@ function Menu({ menu, current, counts, collapsed, onExpand, onNavigate }) {
 
 function Brand({ collapsed }) {
   return (
-    <Link href="/dashboard" className="flex h-16 flex-shrink-0 items-center gap-3 border-b border-white/10 px-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70" aria-label="SARRA CRM, home">
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-saffron to-amber-500 text-white shadow-md" aria-hidden="true"><Zap className="h-5 w-5" /></span>
+    <Link href="/dashboard" className="flex h-16 flex-shrink-0 items-center gap-3 border-b border-white/10 px-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70" aria-label="SARRA MIS-MPR Portal, home">
+      <Logo
+        name="sarra"
+        className="h-10 w-10 flex-shrink-0 rounded-xl bg-white object-contain p-0.5 shadow-md"
+        fallback={<span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-saffron to-amber-500 text-white shadow-md" aria-hidden="true"><Zap className="h-5 w-5" /></span>}
+      />
       {!collapsed && (
         <span className="flex min-w-0 flex-col">
-          <span className="text-lg font-extrabold leading-none tracking-wide text-white">SARRA MIS</span>
+          <span className="text-lg font-extrabold leading-none tracking-wide text-white">SARRA MIS-MPR</span>
           <span className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wider text-blue-200">Spring &amp; River Rejuvenation</span>
         </span>
       )}

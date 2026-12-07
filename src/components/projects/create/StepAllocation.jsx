@@ -2,14 +2,17 @@
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
-import { NumericInput } from '@/components/ui/NumericInput';
+import { MoneyUnitToggle } from '@/components/ui/MoneyUnitToggle';
+import { formatMoney, useMoneyUnit } from '@/lib/moneyUnit';
+import { UnitMoneyInput } from './UnitMoneyInput';
 import { fetchHeads } from '@/lib/projectApi';
-import { formatLakh, lakhToRupees } from '@/lib/numeric';
+import { lakhToRupees } from '@/lib/numeric';
 import { ActionButton, FieldError, Notice, RetryButton, Skeleton, StepCard, useMasterList } from './parts';
-import { MONEY_DECIMALS, countEnteredActivities, departmentTotal, projectTotals } from './wizardState';
+import { countEnteredActivities, departmentTotal, projectTotals } from './wizardState';
 
 /** Step 4 — Fund split per department, then the Head that drives the activity list. */
 export function StepAllocation({ state, dispatch, errors, showErrors }) {
+  useMoneyUnit(); // amounts follow the Rupees / Thousand / Lakh / Crore switch
   const heads = useMasterList(fetchHeads, 'heads');
   const [touched, setTouched] = useState({});
   const [pendingHead, setPendingHead] = useState(null);
@@ -41,7 +44,8 @@ export function StepAllocation({ state, dispatch, errors, showErrors }) {
     <StepCard
       step={4}
       title="Head & Allocation"
-      description="Enter each department's share and the SARRA share. Totals are calculated automatically. All amounts are in ₹ Lakh."
+      description="Enter each department's share and the SARRA share. Totals are calculated automatically. Choose the unit you enter amounts in: Rupees, Thousand, Lakh or Crore."
+      aside={<MoneyUnitToggle compact />}
     >
       <h3 className="text-base font-bold text-slate-800">Department Allocation</h3>
       <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200">
@@ -68,38 +72,32 @@ export function StepAllocation({ state, dispatch, errors, showErrors }) {
                     <FieldError id={`alloc-${index}-error`} message={error} />
                   </th>
                   <td className="px-4 py-2.5">
-                    <NumericInput
+                    <UnitMoneyInput
                       id={`alloc-${index}-dept`}
-                      aria-label={`${name}: Department share in lakh rupees`}
+                      aria-label={`${name}: Department share`}
                       value={row.deptShare}
                       onChange={(value) => setShare(index, 'deptShare', value)}
                       onBlur={() => setTouched((current) => ({ ...current, [index]: true }))}
-                      maxDecimals={MONEY_DECIMALS}
                       formatOnBlur
-                      prefix="₹"
-                      suffix="Lakh"
                       placeholder="0.00"
                       invalid={Boolean(error)}
                     />
                   </td>
                   <td className="px-4 py-2.5">
-                    <NumericInput
+                    <UnitMoneyInput
                       id={`alloc-${index}-sarra`}
-                      aria-label={`${name}: SARRA share in lakh rupees`}
+                      aria-label={`${name}: SARRA share`}
                       value={row.sarraShare}
                       onChange={(value) => setShare(index, 'sarraShare', value)}
                       onBlur={() => setTouched((current) => ({ ...current, [index]: true }))}
-                      maxDecimals={MONEY_DECIMALS}
                       formatOnBlur
-                      prefix="₹"
-                      suffix="Lakh"
                       placeholder="0.00"
                       invalid={Boolean(error)}
                     />
                   </td>
                   <td className="px-4 py-3 text-right" aria-live="polite">
                     <output htmlFor={`alloc-${index}-dept alloc-${index}-sarra`} className="block font-semibold tabular-nums text-slate-900">
-                      {formatLakh(total)}
+                      {formatMoney(total)}
                     </output>
                     <span className="block text-xs tabular-nums text-slate-400">{total > 0 ? lakhToRupees(total) : 'Calculated automatically'}</span>
                   </td>
@@ -111,10 +109,10 @@ export function StepAllocation({ state, dispatch, errors, showErrors }) {
             <tr className="border-t-2 border-slate-200 bg-slate-50 font-semibold text-slate-900">
               <td className="px-4 py-3" />
               <th scope="row" className="px-4 py-3 text-left">Project Total</th>
-              <td className="px-4 py-3 text-right tabular-nums">{formatLakh(totals.deptShare)}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{formatLakh(totals.sarraShare)}</td>
+              <td className="px-4 py-3 text-right tabular-nums">{formatMoney(totals.deptShare)}</td>
+              <td className="px-4 py-3 text-right tabular-nums">{formatMoney(totals.sarraShare)}</td>
               <td className="px-4 py-3 text-right tabular-nums">
-                {formatLakh(totals.total)}
+                {formatMoney(totals.total)}
                 <span className="block text-xs font-normal text-slate-400">{lakhToRupees(totals.total)}</span>
               </td>
             </tr>

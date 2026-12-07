@@ -52,7 +52,7 @@ export function OrderFile({ id, label, file, onChange, disabled }) {
 
 const DIALOGS = {
   verify: { title: 'Verify this project?', description: 'Confirms the DPR, project details, physical and financial targets are correct and sends it to the HQ Approver.', confirm: 'Verify & Send to Approver', busy: 'Verifying…', variant: 'primary', noteLabel: 'Verification note', noteRequired: false },
-  approve: { title: 'Approve & sanction this project?', description: 'Issues the Sanction ID and the Sanction Order. The HQ Maker then forwards the project to the district.', confirm: 'Approve & Sanction', busy: 'Approving…', variant: 'success', noteLabel: 'Approval note', noteRequired: false },
+  approve: { title: 'Approve & sanction this project?', description: 'Issues the Sanction ID and the Sanction Order, and sends the project straight to the District Maker of its district.', confirm: 'Approve & Send to District', busy: 'Approving…', variant: 'success', noteLabel: 'Approval note', noteRequired: false },
   reject: { title: 'Return this project to the HQ Maker?', description: 'The Maker is notified with your objection, corrects the project and resubmits it under the same Project ID.', confirm: 'Return to Maker', busy: 'Returning…', variant: 'danger', noteLabel: 'Objection (what is incorrect or incomplete)', noteRequired: true },
   forward: { title: 'Forward to district?', description: null, confirm: 'Forward to District', busy: 'Forwarding…', variant: 'primary', noteLabel: null, noteRequired: false },
 };

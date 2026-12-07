@@ -65,8 +65,8 @@ function Overview({ data, deadlinesHref }) {
         </Card>
       </div>
 
-      <Card title="MPR pending actions by step" description="Reports waiting at each Maker, Checker and Approver step of the three tiers.">
-        <PendingStages stages={data.pendingByStage} />
+      <Card title="MPR Overview">
+        <PendingStages stages={data.pendingByStage} tiers={['HQ', 'District', 'PIA']} />
       </Card>
 
       <Card title="District performance" description="Sanctioned amount, expenditure, progress and reporting for each district with sanctioned projects." padded={false}>
