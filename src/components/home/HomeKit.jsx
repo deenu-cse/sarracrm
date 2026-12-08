@@ -86,7 +86,7 @@ export function HomeShell({ home, roleLine, actions, children }) {
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="inline-flex rounded-full bg-gradient-to-r from-blue-600 to-emerald-600 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm">{roleLine}</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-navy">{hello}{user?.name ? `, ${user.name.split(' ')[0]}` : ''}</h1>
+          <h1 className="mt-2 text-xl font-bold tracking-tight text-navy sm:text-2xl">{hello}{user?.name ? `, ${user.name.split(' ')[0]}` : ''}</h1>
           <p className="mt-0.5 text-sm font-semibold text-slate-500">{today || ' '}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

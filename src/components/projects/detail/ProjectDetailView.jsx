@@ -1,8 +1,10 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Building2, CalendarDays, ChevronLeft, ClipboardList, IndianRupee, Lock, PencilLine, Printer, RefreshCw, Wallet } from 'lucide-react';
+import { Award, Building2, CalendarDays, ChevronLeft, ClipboardList, IndianRupee, Lock, PencilLine, Printer, RefreshCw, Wallet } from 'lucide-react';
 import { isSystemAdmin } from '@/constants/roles';
+import { downloadSanctionCertificate } from '@/lib/hqReportsApi';
+
 import { useAuth } from '@/hooks/useAuth';
 import { useProjectDetail } from '@/hooks/useProjects';
 import { Badge } from '@/components/ui/Badge';
@@ -20,6 +22,22 @@ import { OutcomesTab } from './OutcomesTab';
 import { ClosureTab } from './ClosureTab';
 import { useT } from '@/contexts/LanguageContext';
 import { CopyButton, StatTile } from './shared';
+
+/** Project Sanction Certificate (PDF), available once the HQ Approver has sanctioned the project. */
+function CertificateButton({ project }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <span className="inline-flex flex-col items-end">
+      <button type="button" disabled={busy}
+        onClick={async () => { setBusy(true); setError(''); try { await downloadSanctionCertificate(project._id, project.sanctionId); } catch (err) { setError(err.message); } setBusy(false); }}
+        className="inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-60">
+        <Award className="h-4 w-4" aria-hidden="true" /> {busy ? 'Preparing…' : 'Sanction Certificate'}
+      </button>
+      {error && <span role="alert" className="mt-1 text-xs text-red-700">{error}</span>}
+    </span>
+  );
+}
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -142,8 +160,9 @@ export function ProjectDetailView({ projectId, backHref, backLabel = 'Back to pr
 
   return (
     <div className="mx-auto max-w-7xl p-4 pb-16 sm:p-6">
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4 xl:flex-nowrap">
-        <div className="flex min-w-0 items-start gap-3">
+      {/* The title keeps at least ~28rem; when the actions do not fit beside it they move to their own line. */}
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-1 basis-[28rem] items-start gap-3">
           <Link
             href={backHref}
             aria-label={backLabel}
@@ -176,7 +195,7 @@ export function ProjectDetailView({ projectId, backHref, backLabel = 'Back to pr
           </div>
         </div>
 
-        <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-2 print:hidden">
+        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 print:hidden">
           <button
             type="button"
             onClick={refreshAll}
@@ -196,6 +215,7 @@ export function ProjectDetailView({ projectId, backHref, backLabel = 'Back to pr
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
           </button>
+          {project.sanctionId && project.approverAt && <CertificateButton project={project} />}
           {isSystemAdmin(user) && (project.departmentAllocations || []).length > 0 && (
             <Link href={`/dashboard/admin/projects/create?edit=${project._id}`} className="inline-flex items-center gap-2 rounded-lg border border-violet-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-violet-800 transition-colors hover:bg-violet-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
               <PencilLine className="h-4 w-4" aria-hidden="true" /> Edit Project

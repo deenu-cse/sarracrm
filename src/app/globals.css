@@ -152,3 +152,6 @@
 @media (prefers-reduced-motion: reduce) {
   .sb-icon-active, .sb-drawer-in { animation: none; }
 }
+
+/* Pie | Bar switch: the centre label of a doughnut chart only belongs to the pie view. */
+[data-chart-mode="bar"] ~ .pointer-events-none.absolute { display: none; }

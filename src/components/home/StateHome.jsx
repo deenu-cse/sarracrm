@@ -1,10 +1,10 @@
 "use client";
 import React from 'react';
 import Link from 'next/link';
-import { BarChart3, CalendarClock, IndianRupee, ListChecks, Lock, ScrollText, UserPlus, Users } from 'lucide-react';
+import { BarChart3, CalendarClock, ListChecks, Lock, ScrollText, UserPlus, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { DataTable } from '@/components/analytics/AnalyticsParts';
-import { PROJECT_GROUPS, ProjectOverview } from '@/components/projects/ProjectOverview';
+import { ProjectOverview } from '@/components/projects/ProjectOverview';
 import { ActionLink, Card, Empty, HomeShell, MoneyFlow, PendingStages, ReportRows, SeeAll, TaskList, TrendBars, ago, lakh, rowLink, shortLakh, td, th, useHome } from './HomeKit';
 
 /** District-wise comparison in the report design: sanctioned, expenditure and balance, progress and reports. */
@@ -57,10 +57,8 @@ export function StateHome() {
 
           <Card collapsible storageKey="hq-overview" title="Project Overview" aside={<SeeAll href={STAGE_HREF}>Project Status</SeeAll>}>
             <ProjectOverview
-              groups={PROJECT_GROUPS.filter((group) => group.key !== 'REJECTED')}
-              counts={{ '': k.projects, PENDING: k.pendingChecker + k.pendingApprover, APPROVED: k.sanctioned }}
+              counts={{ '': k.projects, PENDING: k.pendingChecker + k.pendingApprover, APPROVED: k.sanctioned, REJECTED: k.returned }}
               hrefFor={(group) => (group ? `${STAGE_HREF}?group=${group}` : STAGE_HREF)}
-              extra={[{ key: 'AMOUNT', label: 'Sanctioned Amount', sub: `${k.sanctioned} sanctioned project${k.sanctioned === 1 ? '' : 's'}`, icon: IndianRupee, color: 'violet', value: lakh(k.sanctionedLakh), href: '/dashboard/admin/analytics' }]}
             />
           </Card>
 

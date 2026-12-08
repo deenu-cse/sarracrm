@@ -1,4 +1,5 @@
 "use client";
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { format } from "date-fns";
@@ -503,14 +504,14 @@ export default function OfficerFormAnalytics({ params }) {
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <h3 className="font-bold mb-2">Budget Breakdown</h3>
           {(computed?.budgetBreakdown || []).length > 0 ? (
-            <div className="h-[300px]"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={computed.budgetBreakdown} dataKey="value" nameKey="name" outerRadius={100} label>{computed.budgetBreakdown.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip content={<CustomTooltip />} /><Legend /></PieChart></ResponsiveContainer></div>
+            <div className="h-[300px]"><PieBarSwitch><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={computed.budgetBreakdown} dataKey="value" nameKey="name" outerRadius={100} label>{computed.budgetBreakdown.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip content={<CustomTooltip />} /><Legend /></PieChart></ResponsiveContainer></PieBarSwitch></div>
           ) : <EmptyChart reason="No budget breakdown data in this form" />}
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <h3 className="font-bold mb-2">Fund Source Distribution</h3>
           {(computed?.fundDist || []).length > 0 ? (
             <>
-              <div className="h-[300px]"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={computed.fundDist} dataKey="value" nameKey="name" innerRadius={70} outerRadius={100} label>{computed.fundDist.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip content={<CustomTooltip />} /><Legend /></PieChart></ResponsiveContainer></div>
+              <div className="h-[300px]"><PieBarSwitch><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={computed.fundDist} dataKey="value" nameKey="name" innerRadius={70} outerRadius={100} label>{computed.fundDist.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip content={<CustomTooltip />} /><Legend /></PieChart></ResponsiveContainer></PieBarSwitch></div>
               <p className="text-sm text-slate-600">Total: {formatMoney(fundTotal)}</p>
             </>
           ) : <EmptyChart reason="No fund source data in this form" />}
@@ -538,7 +539,7 @@ export default function OfficerFormAnalytics({ params }) {
                 </div>
                 {(springNaturePie || []).length > 0 ? (
                   <div className="h-[220px]">
-                    <ResponsiveContainer width="100%" height="100%">
+                    <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie data={springNaturePie} dataKey="value" nameKey="name" outerRadius={70}>
                           {springNaturePie.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
@@ -546,7 +547,7 @@ export default function OfficerFormAnalytics({ params }) {
                         <Tooltip content={<CustomTooltip />} />
                         <Legend />
                       </PieChart>
-                    </ResponsiveContainer>
+                    </ResponsiveContainer></PieBarSwitch>
                   </div>
                 ) : <EmptyChart reason="No spring nature data in this form" />}
               </>
@@ -586,7 +587,7 @@ export default function OfficerFormAnalytics({ params }) {
                 </div>
                 {(streamNaturePie || []).length > 0 ? (
                   <div className="h-[220px]">
-                    <ResponsiveContainer width="100%" height="100%">
+                    <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie data={streamNaturePie} dataKey="value" nameKey="name" outerRadius={70}>
                           {streamNaturePie.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
@@ -594,7 +595,7 @@ export default function OfficerFormAnalytics({ params }) {
                         <Tooltip content={<CustomTooltip />} />
                         <Legend />
                       </PieChart>
-                    </ResponsiveContainer>
+                    </ResponsiveContainer></PieBarSwitch>
                   </div>
                 ) : <EmptyChart reason="No stream nature data in this form" />}
               </>
@@ -640,7 +641,7 @@ export default function OfficerFormAnalytics({ params }) {
                 </div>
                 <p className="text-sm text-slate-500 mb-2">Catchment area distribution by stream (in Hectares)</p>
                 <div className="h-[260px]">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={computed.landCoverStack.map((r) => ({ name: `${r.name} (${r.catchment} Ha)`, value: r.catchment }))}
@@ -655,7 +656,7 @@ export default function OfficerFormAnalytics({ params }) {
                       <Tooltip content={<CustomTooltip />} />
                       <Legend formatter={(value) => value} />
                     </PieChart>
-                  </ResponsiveContainer>
+                  </ResponsiveContainer></PieBarSwitch>
                 </div>
               </>
             ) : <EmptyChart reason="No land cover data in this form" />

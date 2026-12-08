@@ -1,4 +1,5 @@
 "use client";
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { get } from "@/lib/api";
@@ -355,7 +356,7 @@ export default function MNDFormAnalytics({ params }) {
           </div>
           <div className="h-[400px] w-full flex flex-col md:flex-row items-center">
             <div className="w-full md:w-3/5 h-full">
-              <ResponsiveContainer width="100%" height="100%">
+              <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={charts.proposalsPie}
@@ -372,7 +373,7 @@ export default function MNDFormAnalytics({ params }) {
                   </Pie>
                   <Tooltip content={<CustomTooltip />} />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer></PieBarSwitch>
             </div>
             <div className="w-full md:w-2/5 flex flex-col gap-2 mt-4 md:mt-0">
               {charts.proposalsPie.map((entry, index) => (

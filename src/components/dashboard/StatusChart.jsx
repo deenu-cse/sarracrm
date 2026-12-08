@@ -1,3 +1,4 @@
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
@@ -74,7 +75,7 @@ export function StatusChart({ data }) {
 
   return (
     <div className="h-64 w-full">
-      <ResponsiveContainer width="100%" height="100%">
+      <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie
             data={chartData}
@@ -92,7 +93,7 @@ export function StatusChart({ data }) {
           <Tooltip content={<CustomTooltip />} />
           <Legend layout="vertical" verticalAlign="middle" align="right" />
         </PieChart>
-      </ResponsiveContainer>
+      </ResponsiveContainer></PieBarSwitch>
     </div>
   );
 }

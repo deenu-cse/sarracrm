@@ -1,5 +1,6 @@
 "use client";
 
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useState, useMemo } from 'react';
 import { useFetch } from '@/hooks/useFetch';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -238,7 +239,7 @@ function Abstract55Analytics() {
               <Card noPadding className="h-full">
                 <CardHeader title="Approval Status" />
                 <div className="p-6 h-64">
-                   <ResponsiveContainer width="100%" height="100%">
+                   <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                      <PieChart>
                        <Pie data={analyticsData.pieData} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
                          {analyticsData.pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
@@ -246,7 +247,7 @@ function Abstract55Analytics() {
                        <Tooltip />
                        <Legend verticalAlign="bottom" />
                      </PieChart>
-                   </ResponsiveContainer>
+                   </ResponsiveContainer></PieBarSwitch>
                 </div>
               </Card>
             </div>

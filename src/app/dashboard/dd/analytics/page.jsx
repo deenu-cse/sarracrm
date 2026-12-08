@@ -1,5 +1,6 @@
 "use client";
 
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useState, useEffect, useMemo } from 'react';
 import { get, post } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
@@ -537,7 +538,7 @@ export default function DDAnalyticsDashboard() {
 
         <ChartCard title="DPR Status Breakdown" subtitle="Distribution of all forms" className="lg:col-span-4">
           <div className="h-[300px] flex items-center justify-center relative">
-            <ResponsiveContainer width="100%" height="100%">
+            <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={stats.statusBreakdown || []} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={5} dataKey="count" nameKey="status">
                   {(stats.statusBreakdown || []).map((entry, index) => (
@@ -546,7 +547,7 @@ export default function DDAnalyticsDashboard() {
                 </Pie>
                 <Tooltip content={<CustomTooltip />} />
               </PieChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></PieBarSwitch>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span className="text-3xl font-bold text-slate-800">{stats.totalForms}</span>
               <span className="text-[10px] font-bold text-slate-400 uppercase">Total DPRs</span>
@@ -832,7 +833,7 @@ export default function DDAnalyticsDashboard() {
           <ChartCard title="Spring Health & Typology" subtitle="Geological and Nature distribution">
             <div className="grid grid-cols-2 gap-4 h-[300px]">
               <div className="relative">
-                <ResponsiveContainer width="100%" height="100%">
+                <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie data={[
                       { name: 'Perennial', value: springs.perennial, fill: '#1e8449' },
@@ -845,7 +846,7 @@ export default function DDAnalyticsDashboard() {
                     </Pie>
                     <Tooltip />
                   </PieChart>
-                </ResponsiveContainer>
+                </ResponsiveContainer></PieBarSwitch>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-lg font-black text-slate-800">{springs.total}</span>
                   <span className="text-[8px] font-bold text-slate-400 uppercase">Nature</span>
@@ -920,7 +921,7 @@ export default function DDAnalyticsDashboard() {
 
           <ChartCard title="Vulnerability Levels" subtitle="District-wide groundwater risk">
             <div className="h-[250px] flex items-center justify-center">
-              <ResponsiveContainer width="100%" height="100%">
+              <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={groundwater.vulnerability} cx="50%" cy="50%" outerRadius={70} dataKey="count" nameKey="level" label={({ level, count }) => `${level}: ${count}`}>
                     {groundwater.vulnerability.map((entry, index) => (
@@ -929,7 +930,7 @@ export default function DDAnalyticsDashboard() {
                   </Pie>
                   <Tooltip />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer></PieBarSwitch>
             </div>
           </ChartCard>
         </div>
@@ -976,7 +977,7 @@ export default function DDAnalyticsDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <ChartCard title="Funding Source Breakdown" subtitle="Distribution of funds" className="lg:col-span-4">
             <div className="h-[280px] relative">
-              <ResponsiveContainer width="100%" height="100%">
+              <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={[
                     { name: 'PIA/Dept', value: budgetStats.totalPIAFundLakh || 0 },
@@ -989,7 +990,7 @@ export default function DDAnalyticsDashboard() {
                   </Pie>
                   <Tooltip content={<CustomTooltip />} />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer></PieBarSwitch>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span className="text-xl font-black text-slate-800">{formatBudget(budgetStats.totalProposedLakh)}</span>
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Total</span>
@@ -1114,7 +1115,7 @@ export default function DDAnalyticsDashboard() {
 
         <ChartCard title="Recharge Composition" subtitle="Overall land distribution">
           <div className="h-[300px] flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
+            <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={[
                   { name: 'Forest', value: 65, fill: '#1e8449' },
@@ -1124,7 +1125,7 @@ export default function DDAnalyticsDashboard() {
                 </Pie>
                 <Tooltip />
               </PieChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></PieBarSwitch>
           </div>
         </ChartCard>
       </div>

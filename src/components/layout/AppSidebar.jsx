@@ -9,6 +9,7 @@ import { useT } from '@/contexts/LanguageContext';
 import { navLinksFor, navMenuFor } from '@/constants/nav';
 import { roleLabelOf } from '@/constants/roles';
 import { Logo } from '@/components/brand/BrandLogos';
+import { ProfileDialog } from './ProfileDialog';
 import { fetchMprQueue } from '@/lib/mprApi';
 import { fetchH56Queue } from '@/lib/head56Api';
 import { fetchMeetingQueue } from '@/lib/formsApi';
@@ -173,19 +174,27 @@ function Brand({ collapsed }) {
 
 function UserBlock({ collapsed }) {
   const { user, logout } = useAuth();
+  const [profileOpen, setProfileOpen] = useState(false);
   if (!user) return null;
   const initials = (user.name || 'U').split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
   return (
     <div className="flex-shrink-0 border-t border-white/10 p-3">
-      <div className={`flex items-center gap-3 rounded-xl ${collapsed ? 'justify-center' : 'bg-white/5 px-2 py-2'}`}>
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-saffron text-sm font-bold text-white" aria-hidden="true" title={collapsed ? user.name : undefined}>{initials}</span>
+      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <button
+        type="button"
+        onClick={() => setProfileOpen(true)}
+        title={collapsed ? `${user.name}: my profile` : 'My profile'}
+        aria-label="My profile"
+        className={`flex w-full items-center gap-3 rounded-xl text-left outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/70 ${collapsed ? 'justify-center' : 'bg-white/5 px-2 py-2'}`}
+      >
+        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-saffron text-sm font-bold text-white" aria-hidden="true">{initials}</span>
         {!collapsed && (
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold text-white">{user.name}</span>
-            <span className="block truncate text-xs font-medium text-blue-200">{roleLabelOf(user)}</span>
+            <span className="block truncate text-xs font-medium text-blue-200">{roleLabelOf(user)} · My profile</span>
           </span>
         )}
-      </div>
+      </button>
       <button
         type="button"
         onClick={logout}

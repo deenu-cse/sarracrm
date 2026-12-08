@@ -1,4 +1,5 @@
 "use client";
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell, CartesianGrid } from "recharts";
@@ -136,7 +137,7 @@ export default function MNDAdminReviewPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="h-[300px]">
                       <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Institutional vs Convergence</p>
-                      <ResponsiveContainer width="100%" height="100%">
+                      <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie data={chartData.donutData} innerRadius={60} outerRadius={90} paddingAngle={10} dataKey="value">
                             {chartData.donutData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
@@ -144,7 +145,7 @@ export default function MNDAdminReviewPage() {
                           <Tooltip />
                           <Legend />
                         </PieChart>
-                      </ResponsiveContainer>
+                      </ResponsiveContainer></PieBarSwitch>
                     </div>
                     <div className="h-[300px]">
                       <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Departmental Share (₹L)</p>

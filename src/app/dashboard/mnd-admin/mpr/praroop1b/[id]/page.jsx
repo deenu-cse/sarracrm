@@ -1,4 +1,5 @@
 "use client";
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useState } from 'react';
 import { useFetch } from '@/hooks/useFetch';
 import { useParams, useRouter } from 'next/navigation';
@@ -165,7 +166,7 @@ export default function MNDAdminPraroop1AReviewPage() {
                   <h3 className="font-bold text-slate-800 text-base">District-wise SARRA Expenditure Distribution</h3>
                 </div>
                 <div className="p-2 h-[320px] flex items-center">
-                  <ResponsiveContainer width="50%" height="100%">
+                  <PieBarSwitch><ResponsiveContainer width="50%" height="100%">
                     <PieChart>
                       <Pie data={districtData.filter(d => d.sarraSpend > 0)} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={3} dataKey="sarraSpend" nameKey="name" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
                         {districtData.filter(d => d.sarraSpend > 0).map((_, i) => (
@@ -174,7 +175,7 @@ export default function MNDAdminPraroop1AReviewPage() {
                       </Pie>
                       <RechartsTooltip />
                     </PieChart>
-                  </ResponsiveContainer>
+                  </ResponsiveContainer></PieBarSwitch>
                   <div className="w-1/2 px-4">
                     <div className="space-y-2 max-h-[280px] overflow-y-auto">
                       {districtData.filter(d => d.sarraSpend > 0 || d.physical > 0).map((d, i) => (

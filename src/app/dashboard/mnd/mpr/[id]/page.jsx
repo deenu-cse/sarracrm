@@ -1,4 +1,5 @@
 "use client";
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useMemo } from 'react';
 import { useFetch } from '@/hooks/useFetch';
 import { useAuth } from '@/hooks/useAuth';
@@ -176,7 +177,7 @@ export default function MPRDetailPage() {
         <Card noPadding>
           <CardHeader title="Funding Distribution" />
           <div className="p-4 h-80 flex items-center justify-center relative">
-            <ResponsiveContainer width="100%" height="100%" className='z-50'>
+            <PieBarSwitch><ResponsiveContainer width="100%" height="100%" className='z-50'>
               <PieChart>
                 <Pie data={chartData.donutData} innerRadius={80} outerRadius={110} paddingAngle={5} dataKey="value">
                   {chartData.donutData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
@@ -184,7 +185,7 @@ export default function MPRDetailPage() {
                 <Tooltip formatter={(value) => `₹${value.toFixed(2)}L`} />
                 <Legend verticalAlign="bottom" height={36} />
               </PieChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></PieBarSwitch>
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none pb-8">
               <div className="text-center">
                 <div className="text-xs text-slate-500 font-bold uppercase">Total Budget</div>
