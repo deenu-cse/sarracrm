@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, FolderKanban, ListChecks, Lock, Search, UserCog, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileSpreadsheet, FolderKanban, ListChecks, Lock, Search, UserCog, X } from 'lucide-react';
 import axiosInstance from '@/lib/axiosInstance';
 import { fetchDistricts, fetchHeads } from '@/lib/projectApi';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,6 +11,7 @@ import { formatLakh } from '@/lib/numeric';
 import { Notice, RetryButton, Skeleton, useMasterList } from '@/components/projects/create/parts';
 import { workflowRoleOf } from '@/constants/roles';
 import { PiaHandoverDialog } from '@/components/projects/detail/PiaHandoverDialog';
+import { downloadProjectDetails } from '@/lib/hqReportsApi';
 import { GROUP_STAGES, PROJECT_GROUPS, ProjectOverview, groupCounts } from '@/components/projects/ProjectOverview';
 
 const STAGES = {
@@ -35,12 +36,15 @@ export function ProjectListPage({ scope }) {
   const isState = scope === 'state';
   const base = isState ? '/dashboard/admin/projects' : '/dashboard/dd/projects';
   const isDistrictMaker = !isState && workflowRoleOf(user) === 'MAKER';
+  // SARRA HQ and the M&E administrator can download every detail of every project.
+  const canExport = isState && ['SUPER_ADMIN', 'MND_SUPER_ADMIN'].includes(user?.role);
 
   const [filters, setFilters] = useState({ group: '', status: '', district: '', headCode: '', search: '' });
   const [searchText, setSearchText] = useState('');
   const [page, setPage] = useState(1);
   const [box, setBox] = useState({ rows: [], total: 0, pages: 1, summary: null, loading: true, error: '' });
   const [handover, setHandover] = useState(false);
+  const [exporting, setExporting] = useState({ busy: false, error: '' });
   const requestRef = useRef(0);
   const districts = useMasterList(fetchDistricts, isState ? 'districts' : null);
   const heads = useMasterList(fetchHeads, 'heads');
@@ -87,6 +91,16 @@ export function ProjectListPage({ scope }) {
   const groupLabel = PROJECT_GROUPS.find((g) => g.key === filters.group)?.label;
   const toAccept = !isState ? (counts.FORWARDED_TO_DISTRICT || 0) : 0;
   const firstLoad = box.loading && box.rows.length === 0 && !box.summary;
+  const exportDetails = async () => {
+    setExporting({ busy: true, error: '' });
+    try {
+      const { district, headCode, group, search } = filters;
+      await downloadProjectDetails({ district, headCode, group, search });
+      setExporting({ busy: false, error: '' });
+    } catch (err) {
+      setExporting({ busy: false, error: err?.message || 'The file could not be prepared. Please try again.' });
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl p-4 pb-16 sm:p-6">
@@ -102,6 +116,15 @@ export function ProjectListPage({ scope }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {isDistrictMaker && <button type="button" onClick={() => setHandover(true)} className={secondaryLink}><UserCog className="h-4 w-4" aria-hidden="true" /> Hand Over PIA Charge</button>}
+          {canExport && (
+            <span className="inline-flex flex-col items-end">
+              <button type="button" onClick={exportDetails} disabled={exporting.busy} title="Every detail of every project in the list (with the selected filters), in Excel"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-60">
+                <FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> {exporting.busy ? 'Preparing…' : 'Download All Project Details'}
+              </button>
+              {exporting.error && <span role="alert" className="mt-1 text-xs text-red-700">{exporting.error}</span>}
+            </span>
+          )}
         </div>
       </div>
 

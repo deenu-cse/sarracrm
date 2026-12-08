@@ -1,5 +1,6 @@
 "use client";
 
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { get } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
@@ -217,7 +218,7 @@ export default function MNDAdminAnalytics() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <ChartCard title="Status Distribution" subtitle="Form processing breakdown">
                   <div className="h-[300px] flex items-center justify-center relative">
-                    <ResponsiveContainer width="100%" height="100%">
+                    <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie data={stats.statusBreakdown || []} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={5} dataKey="count" nameKey="status">
                           {(stats.statusBreakdown || []).map((entry, index) => (
@@ -226,7 +227,7 @@ export default function MNDAdminAnalytics() {
                         </Pie>
                         <Tooltip content={<CustomTooltip />} />
                       </PieChart>
-                    </ResponsiveContainer>
+                    </ResponsiveContainer></PieBarSwitch>
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                       <span className="text-3xl font-bold text-slate-800">{stats.totalForms}</span>
                       <span className="text-[10px] font-bold text-slate-400 uppercase">Total</span>

@@ -1,6 +1,6 @@
 import {
-  BarChart3, Bell, CalendarClock, ClipboardCheck, ClipboardList, ClipboardPen, CloudRain, Droplets, FilePlus2, FileSpreadsheet, FolderKanban,
-  GraduationCap, Landmark, LayoutDashboard, ListChecks, Mountain, ScrollText, Settings, Users, Wallet, Waves, Waypoints,
+  BarChart3, Bell, Building2, CalendarClock, ClipboardCheck, ClipboardList, ClipboardPen, CloudRain, Droplets, FilePlus2, FileSpreadsheet, FolderKanban,
+  GraduationCap, Landmark, LayoutDashboard, ListChecks, MapPinned, Mountain, PieChart, ScrollText, Settings, Users, Wallet, Waves, Waypoints,
 } from 'lucide-react';
 import { USER_ROLES, WORKFLOW_ROLES, isSystemAdmin, workflowRoleOf } from './roles';
 
@@ -109,7 +109,15 @@ export const NAV_MENU = {
         { label: 'Training & Workshop', href: '/dashboard/admin/training', icon: GraduationCap },
       ],
     },
-    { label: 'Reports & Analytics', href: '/dashboard/admin/analytics', icon: BarChart3, tone: 'indigo' },
+    {
+      label: 'Reports & Analytics', icon: BarChart3, tone: 'indigo', children: [
+        { label: 'MPR Master Sheet', href: '/dashboard/admin/reports/mpr-master', icon: FileSpreadsheet },
+        { label: 'Department-wise Report', href: '/dashboard/admin/reports/departments', icon: Building2 },
+        { label: 'District-wise Report', href: '/dashboard/admin/reports/districts', icon: MapPinned },
+        { label: 'SARRA & Department Share', href: '/dashboard/admin/reports/shares', icon: PieChart },
+        { label: 'Analytics', href: '/dashboard/admin/analytics', icon: BarChart3 },
+      ],
+    },
     {
       label: 'Administration', icon: Settings, tone: 'cyan', children: [
         { label: 'User Management', href: '/dashboard/admin/users', icon: Users, show: (user) => isSystemAdmin(user) || is(MAKER, APPROVER)(user) },
@@ -123,6 +131,9 @@ export const NAV_MENU = {
     {
       label: 'Reports & Analytics', icon: BarChart3, tone: 'blue', children: [
         { label: 'All Reports', href: '/dashboard/mnd-admin/mpr', icon: ClipboardList },
+        { label: 'MPR Master Sheet', href: '/dashboard/mnd-admin/reports/mpr-master', icon: FileSpreadsheet },
+        { label: 'Department & District Reports', href: '/dashboard/mnd-admin/reports/departments', icon: Building2 },
+        { label: 'SARRA & Department Share', href: '/dashboard/mnd-admin/reports/shares', icon: PieChart },
         { label: 'Advanced Analytics', href: '/dashboard/mnd-admin/analytics', icon: BarChart3 },
         { label: 'Deadlines', href: '/dashboard/mnd-admin/deadlines', icon: CalendarClock },
       ],

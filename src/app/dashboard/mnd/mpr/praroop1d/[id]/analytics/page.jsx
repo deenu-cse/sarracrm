@@ -1,4 +1,5 @@
 "use client";
+import { PieBarSwitch } from '@/components/ui/PieBarSwitch';
 import React, { useEffect, useState, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { get } from "@/lib/api";
@@ -330,7 +331,7 @@ export default function Praroop1AAnalytics() {
             Activity Progress Distribution
           </h3>
           <div className="h-[350px] w-full flex flex-col md:row items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
+            <PieBarSwitch><ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={charts.physicalPie}
@@ -347,7 +348,7 @@ export default function Praroop1AAnalytics() {
                 </Pie>
                 <Tooltip content={<CustomTooltip />} />
               </PieChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></PieBarSwitch>
             <div className="grid grid-cols-2 gap-x-8 gap-y-2 mt-4 max-h-[100px] overflow-y-auto px-4 w-full">
               {charts.physicalPie.map((entry, index) => (
                 <div key={index} className="flex items-center justify-between text-[10px]">
